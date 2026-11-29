@@ -1,0 +1,39 @@
+############ some global properties ############
+
+
+# default global values
+global:
+  dt: 1.0e-4 s
+  rcut_inc: 0.0 m   # additional distance so that we d'ont have to rebuild neighbor list each time step
+  compute_loop_continue: true
+  simulation_end_iteration: 10000
+  simulation_log_frequency: 10
+  simulation_load_balance_frequency: 10000
+  simulation_dump_frequency: 1000         # 0 means no dump at all
+  simulation_dump_thermo_frequency: -1
+  simulation_generator_frequency: -1
+  simulation_analyses_frequency: -1
+  simulation_driver_extractor_frequency: 100 
+  timestep: 0
+  physical_time: 0.
+  enable_domain_extension: true
+  enable_load_balance: true
+  enable_task_graph: false
+  #amr_z_curve: false
+  enable_grid_compact: true
+  enable_contact_network: false
+  trigger_generator: false
+  analysis_interaction_dump_frequency: -1 
+  analysis_dump_stress_tensor_frequency: -1
+  active_interaction_checker: false
+  dump_broken_interface: false
+
+# default grid variant we use
+grid_flavor: grid_flavor_dem
+
+# default domain parameters
+domain:
+  grid_dims: [ 0 , 0 , 0 ] # deduced from cell_size
+  cell_size: 0.0 m # deduced from max rcut (a.k.a. output slot ghost_dist from nbh_dist node)
+
+#particle_regions: []

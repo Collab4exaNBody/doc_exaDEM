@@ -1,0 +1,61 @@
+section.justify p {
+  text-align: justify;
+  hyphens: auto;
+}
+
+.highlight .language-yaml,
+.highlight[class*="yaml"] pre {
+  font-size: .8em;
+}
+
+.highlight[class*="text"] pre {
+  font-size: .8em;
+}
+
+.compact-code, .compact-code pre, .compact-code code {
+  font-size: .75em;
+}
+
+.syntax-block, .syntax-block pre, .syntax-block code {
+  background-color: rgba(100, 150, 255, 0.08);
+}
+
+.params-block, .params-block pre, .params-block code {
+  background-color: rgba(100, 200, 130, 0.08);
+}
+
+.md-typeset h1 code,
+.md-typeset h2 code,
+.md-typeset h3 code,
+.md-typeset h4 code {
+  background-color: var(--md-accent-fg-color--transparent);
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset figure img {
+  border-radius: 6px;
+}
+
+.md-header__button.md-logo img {
+  height: 1.6rem;
+}
+
+.md-typeset .center-table table {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.md-typeset .gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: .8rem;
+  align-items: start;
+}
+
+.md-typeset .gallery figure {
+  margin: 0;
+}
+
+.md-typeset .gallery img {
+  width: 100%;
+}
