@@ -1,7 +1,7 @@
 # exaDEM documentation
 
 Sources of the [exaDEM](https://github.com/Collab4exaNBody/exaDEM) online documentation, in English and French, built
-with [Zensical](https://zensical.org/) (same setup as [doc_hippoLBM](https://github.com/Collab4exaNBody/doc_hippoLBM)).
+with [Zensical](https://zensical.org/).
 
 Online: <https://collab4exanbody.github.io/doc_exaDEM/> (`en/` and `fr/`, with a language selector in the header).
 
