@@ -144,7 +144,7 @@ d'amortissement sont alors remplacés par la force normale de Hertz).
     contact de Hertz :
 
     $$
-    t_c \approx 2.87 \left( \frac{{m^*}^2}{R^* {E^*}^2 v_0} \right)^{1/5}
+    t_c \approx 2.87 \left( \frac{(m^*)^2}{R^* (E^*)^2 v_0} \right)^{1/5}
     $$
 
     avec $v_0$ la vitesse d'impact.

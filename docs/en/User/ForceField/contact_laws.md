@@ -141,7 +141,7 @@ Hertz normal force).
     time:
 
     $$
-    t_c \approx 2.87 \left( \frac{{m^*}^2}{R^* {E^*}^2 v_0} \right)^{1/5}
+    t_c \approx 2.87 \left( \frac{(m^*)^2}{R^* (E^*)^2 v_0} \right)^{1/5}
     $$
 
     with $v_0$ the impact velocity.
