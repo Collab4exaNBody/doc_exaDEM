@@ -3,7 +3,7 @@
 Sources of the [exaDEM](https://github.com/Collab4exaNBody/exaDEM) online documentation, in English and French, built
 with [Zensical](https://zensical.org/).
 
-Online: <https://collab4exanbody.github.io/doc_exaDEM/> (`en/` and `fr/`, with a language selector in the header).
+Online: <https://collab4exanbody.github.io/doc_exaDEM/en/> (`en/` and `fr/`, with a language selector in the header).
 
 ## Prerequisites
 
