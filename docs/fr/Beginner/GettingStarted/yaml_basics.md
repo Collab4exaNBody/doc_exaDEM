@@ -4,7 +4,7 @@ icon: simple/yaml
 
 # Bases du YAML
 
-Les fichiers `.msp` sont en YAML. Les constructions utilisées dans les jeux de données exaDEM sont :
+Les fichiers `.msp` sont écrits en YAML. Voici les constructions employées dans les jeux de données exaDEM :
 
 ```yaml linenums="1"
 # un commentaire
@@ -45,5 +45,5 @@ setup_drivers: nop               # un hook qui ne fait rien
 
 !!! tip "Déboguer un jeu de données"
 
-    `--debug-graph true` affiche le graphe d'opérateurs réellement exécuté, et `--debug-config true` la configuration
-    finale après fusion.
+    `--debug-graph true` affiche le graphe d'opérateurs effectivement exécuté, et `--debug-config true` la
+    configuration finale, une fois tous les fichiers fusionnés.

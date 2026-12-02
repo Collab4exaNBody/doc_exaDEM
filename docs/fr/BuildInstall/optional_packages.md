@@ -6,8 +6,8 @@ icon: material/puzzle-plus-outline
 
 ## RSA_MPI
 
-[RSA_MPI](https://github.com/MarcJos/RSA_MPI) génère des empilements aléatoires de sphères sans recouvrement avec un
-algorithme RSA parallèle. Il fournit les opérateurs `rsa_rnd_rad` et `rsa_vol_frac`, voir
+[RSA_MPI](https://github.com/MarcJos/RSA_MPI) génère, grâce à un algorithme RSA parallèle, des empilements
+aléatoires de sphères sans recouvrement. Il apporte les opérateurs `rsa_rnd_rad` et `rsa_vol_frac`, décrits dans
 [Paquets externes](../User/External/index.md).
 
 === "cmake"
@@ -50,8 +50,9 @@ algorithme RSA parallèle. Il fournit les opérateurs `rsa_rnd_rad` et `rsa_vol_
 
 ## Rockable
 
-[Rockable](https://github.com/richefeu/rockable) est le code DEM (CNRS) dont exaDEM reprend les formes polyédriques.
-Son outil `see` affiche les fichiers Rockable écrits par exaDEM (voir [Format Rockable](../User/IO/rockable.md)).
+[Rockable](https://github.com/richefeu/rockable) est le code DEM du CNRS dont exaDEM reprend les formes
+polyédriques. Son outil de visualisation `see` permet d'afficher les fichiers Rockable écrits par exaDEM (voir
+[Format Rockable](../User/IO/rockable.md)).
 
 ```bash linenums="1"
 git clone --depth=2 --branch=v1.1.0 https://github.com/spack/spack.git

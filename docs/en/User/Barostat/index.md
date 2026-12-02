@@ -33,8 +33,8 @@ contacts.
 
 <figure markdown="span">
   ![Barostat principle](../../images/barostat/barostat_principle.png){ width="800" }
-  <figcaption>Stress-controlled compression of a periodic cell: the cell lengths $L_i = h_i L_{0,i}$ shrink until the
-  measured stress $\sigma_{ii}$ matches the target $\sigma^*_i$.</figcaption>
+  <figcaption>Stress-controlled compression of a periodic cell: the cell lengths <span class="arithmatex">\(L_i = h_i L_{0,i}\)</span> shrink until the
+  measured stress <span class="arithmatex">\(\sigma_{ii}\)</span> matches the target <span class="arithmatex">\(\sigma^*_i\)</span>.</figcaption>
 </figure>
 
 ### Measured stress
@@ -104,8 +104,8 @@ cd build-exaDEM/example/polyhedra/triperiodic_compression
 
 <figure markdown="span">
   ![Tri-periodic compression](../../images/barostat/triperiodic_compression.gif){ width="600" }
-  <figcaption>Tri-periodic compression of 125 dodecahedra (colored by velocity magnitude), from $\phi \approx 0.21$
-  to $\phi \approx 0.64$.</figcaption>
+  <figcaption>Tri-periodic compression of 125 dodecahedra (colored by velocity magnitude), from <span class="arithmatex">\(\phi \approx 0.21\)</span>
+  to <span class="arithmatex">\(\phi \approx 0.64\)</span>.</figcaption>
 </figure>
 
 The cell first shrinks at nearly constant speed while the particles are not in contact ($\sigma \approx 0$). Around
@@ -252,7 +252,7 @@ gnuplot -p -e "set xlabel 'Time'; set ylabel 'Compacity'; \
 <figure markdown="span">
   ![Compacity](../../images/barostat/barostat_compacity.png){ width="600" }
   <figcaption>Compacity during the tri-periodic compression of dodecahedra: it increases linearly while the cell
-  shrinks freely, then saturates at $\phi \approx 0.64$ once the packing is jammed.</figcaption>
+  shrinks freely, then saturates at <span class="arithmatex">\(\phi \approx 0.64\)</span> once the packing is jammed.</figcaption>
 </figure>
 
 ### Stress tensor
@@ -269,7 +269,7 @@ gnuplot -p -e "plot 'PolyhedraTriperiodicCompressionDir/AvgStressTensor.txt' u 1
 
 <figure markdown="span">
   ![Stress](../../images/barostat/barostat_stress.png){ width="600" }
-  <figcaption>Diagonal of the average stress tensor (compressive positive) versus the target $\sigma^* = 0.5$: zero
+  <figcaption>Diagonal of the average stress tensor (compressive positive) versus the target <span class="arithmatex">\(\sigma^* = 0.5\)</span>: zero
   before jamming, oscillations when the packing jams, then convergence to the target.</figcaption>
 </figure>
 

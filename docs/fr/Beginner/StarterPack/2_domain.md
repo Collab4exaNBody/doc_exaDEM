@@ -4,8 +4,8 @@ icon: lucide/box
 
 # Domaine
 
-L'opérateur `domain` définit la boîte de simulation et la grille de cellules utilisée pour la recherche de voisins et
-la décomposition de domaine MPI :
+L'opérateur `domain` définit la boîte de simulation ainsi que la grille de cellules qui sert à la recherche de voisins
+et à la décomposition de domaine MPI :
 
 ```yaml linenums="1"
 domain:
@@ -28,11 +28,11 @@ domain:
 
 !!! warning "Attention"
 
-    `cell_size`, `grid_dims` et `bounds` doivent être cohérents : `bounds` couvre `grid_dims` cellules de taille
-    `cell_size` (ici 5 × 4 = 20 dans chaque direction).
+    `cell_size`, `grid_dims` et `bounds` doivent être cohérents : la boîte `bounds` doit contenir exactement
+    `grid_dims` cellules de taille `cell_size` (ici 5 × 4 = 20 dans chaque direction).
 
-Certains lecteurs (`read_xyz`, `read_dump_particle_interaction`, `restart`, ...) prennent la boîte dans leur fichier
-d'entrée : le bloc `domain` ne donne alors que la taille des cellules et la périodicité, par exemple :
+Certains lecteurs (`read_xyz`, `read_dump_particle_interaction`, `restart`, ...) lisent la boîte dans leur fichier
+d'entrée ; le bloc `domain` se limite alors à la taille des cellules et à la périodicité, par exemple :
 
 ```yaml linenums="1"
 domain:

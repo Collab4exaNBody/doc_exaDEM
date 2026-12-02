@@ -4,7 +4,8 @@ icon: material/pencil-plus-outline
 
 # Ajouter son propre opérateur de champ
 
-Un exemple minimal d'opérateur `mutator_field`, qui fixe un ou plusieurs champs de toutes les particules :
+Voici un exemple minimal d'opérateur `mutator_field`, qui affecte une valeur à un ou plusieurs champs de toutes les
+particules :
 
 1. choisir le nom de la classe : `SetYourFields` ;
 2. choisir les champs : `field::_YOUR_FIELD_1, field::_YOUR_FIELD_2, ..., field::_YOUR_FIELD_N` ;

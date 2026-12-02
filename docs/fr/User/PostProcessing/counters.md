@@ -6,7 +6,7 @@ icon: material/counter
 
 ## `particle_counter`
 
-Compte le nombre de particules par type dans une région.
+Compte les particules de chaque type présentes dans une région.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -45,7 +45,7 @@ plot for [i=2:3] 'ExaDEMOutputDir/ExaDEMAnalyses/ParticleTypes0And1.txt' using 1
 
 ## `particle_barycenter`
 
-Calcule le barycentre des particules de chaque type dans une région.
+Calcule, pour chaque type, le barycentre des particules situées dans une région.
 
 | Paramètre | Description |
 | :--- | :--- |

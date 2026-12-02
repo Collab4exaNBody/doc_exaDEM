@@ -6,7 +6,7 @@ icon: material/file-cog-outline
 
 ## `read_conf_rockable`
 
-Lit un fichier de configuration Rockable. Certaines lignes ne sont pas traitées, comme la loi de contact et ses
+Lit un fichier de configuration Rockable. Certaines informations sont ignorées, notamment la loi de contact et ses
 paramètres.
 
 | Paramètre | Description |
@@ -47,7 +47,7 @@ input_data:
 
 ## `write_conf_rockable`
 
-Écrit un fichier Rockable minimal (particules uniquement) pour utiliser la visionneuse Rockable `see`. Sans paramètre.
+Écrit un fichier Rockable minimal (particules uniquement), lisible par la visionneuse Rockable `see`. Sans paramètre.
 
 ```yaml linenums="1"
 iteration_dump_writer:
@@ -56,5 +56,5 @@ iteration_dump_writer:
 
 !!! note
 
-    Pour convertir plutôt un point de reprise `.dump` existant en fichier Rockable, voir
+    Pour convertir un point de reprise `.dump` existant en fichier Rockable, voir plutôt
     [`dump_to_rockable`](dump_tools.md#dump_to_rockable-convexademtorockable).

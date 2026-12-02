@@ -4,23 +4,23 @@ icon: lucide/hexagon
 
 # R-Shape / Polyèdres
 
-Cette page décrit les notions utilisées pour construire des simulations avec des particules R-shape
-(sphéro-polyèdres).
+Cette page présente les notions nécessaires pour simuler des particules R-shape (sphéro-polyèdres).
 
 ## Présentation
 
-Les polyèdres d'`exaDEM` sont des sphéro-polyèdres : les sommets sont traités comme des sphères et les arêtes comme
-des cylindres. `exaDEM` reprend de nombreuses fonctionnalités du code DEM [Rockable](https://github.com/richefeu/rockable)
+Les polyèdres d'`exaDEM` sont des sphéro-polyèdres : leurs sommets sont traités comme des sphères et leurs arêtes
+comme des cylindres. `exaDEM` reprend pour cela de nombreuses fonctionnalités du code DEM [Rockable](https://github.com/richefeu/rockable)
 développé au CNRS ([prise en main](https://richefeu.github.io/rockable/quickStart.html)), en particulier une classe
 `Shape`, qui stocke la géométrie d'un polyèdre (sommets, arêtes, faces et rayon de Minkowski), et une classe
-d'interaction qui décrit les contacts entre polyèdres. L'approche sphéro-polyèdre représente aussi des particules
-complexes non convexes comme les hexapodes.
+d'interaction qui caractérise les contacts entre polyèdres. L'approche sphéro-polyèdre permet également de représenter
+des particules complexes non convexes, comme les hexapodes.
 
 ## Forme
 
-La classe `Shape` stocke les sommets, arêtes et faces d'un polyèdre, ainsi que des données qui accélèrent les calculs,
-comme une `OBB` (boîte englobante orientée) par élément. `exaDEM` fournit des opérateurs autour de cette classe, par
-exemple pour lire les fichiers `.shp` (le format Rockable) ou exporter une forme en `.vtk` pour la visualisation.
+La classe `Shape` stocke les sommets, les arêtes et les faces d'un polyèdre, ainsi que des données destinées à
+accélérer les calculs, comme une `OBB` (boîte englobante orientée) par élément. `exaDEM` fournit plusieurs opérateurs
+autour de cette classe, par exemple pour lire les fichiers `.shp` (format Rockable) ou exporter une forme au format
+`.vtk` pour la visualiser.
 
 <div class="center-table" markdown>
 
@@ -46,9 +46,9 @@ exemple pour lire les fichiers `.shp` (le format Rockable) ou exporter une forme
 
 !!! warning "Formes de grande taille"
 
-    Toutes les formes sont stockées dans une liste partagée, et le rayon de coupure de la simulation est déduit de la
-    plus grande. Un rayon de coupure trop grand dégrade fortement les performances : n'ajoutez pas de très grandes
-    formes avec `read_shape_file`, définissez-les plutôt comme [drivers](../Drivers/index.md).
+    Toutes les formes sont stockées dans une liste commune, et le rayon de coupure de la simulation est déduit de la
+    plus grande d'entre elles. Un rayon de coupure trop grand dégrade fortement les performances : plutôt que d'ajouter
+    de très grandes formes avec `read_shape_file`, définissez-les comme [drivers](../Drivers/index.md).
 
 === "Octaèdre (6 sommets, 12 arêtes, 8 faces)"
 
@@ -119,12 +119,12 @@ exemple pour lire les fichiers `.shp` (le format Rockable) ou exporter une forme
     >
     ```
 
-    Utiliser une forme sphérique dans une simulation de polyèdres plutôt qu'une simulation de sphères est 2 à 3 fois
-    plus lent dans nos tests, à cause de calculs inutiles comme l'application d'une orientation à un unique sommet.
+    Dans nos tests, simuler des sphères sous forme de polyèdres à un seul sommet est 2 à 3 fois plus lent qu'une
+    simulation de sphères, à cause de calculs superflus comme l'application d'une orientation à un unique sommet.
 
 ### `read_shape_file`
 
-Lit les formes d'un fichier `.shp` et les ajoute à la liste des formes.
+Lit les formes contenues dans un fichier `.shp` et les ajoute à la liste des formes.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -147,7 +147,7 @@ Voir [Formes](../IO/shapes.md) pour tous ses paramètres, et l'exemple de
 
 ## Formes de base
 
-`exaDEM` fournit des formes de base qui ne nécessitent pas de fichier.
+`exaDEM` propose quelques formes de base, utilisables sans fichier de formes.
 
 | Opérateur | Paramètres | Description |
 | :--- | :--- | :--- |
@@ -175,8 +175,8 @@ Voir [Formes](../IO/shapes.md) pour tous ses paramètres, et l'exemple de
 
 ## Interactions
 
-La classe `exaDEM::Interaction` modélise un contact entre deux polyèdres, ou entre un polyèdre et un driver. Elle
-identifie les deux éléments concernés et la nature du contact.
+La classe `exaDEM::Interaction` représente un contact entre deux polyèdres, ou entre un polyèdre et un driver. Elle
+repère les deux éléments concernés et précise la nature du contact.
 
 !!! note
 
@@ -219,26 +219,26 @@ identifie les deux éléments concernés et la nature du contact.
 
 </div>
 
-Les interactions sont l'unité de la parallélisation intra-nœud, sur `CPU` et `GPU`. Elles sont construites par
-`nbh_polyhedron` et traitées par `contact_polyhedron`.
+Les interactions constituent l'unité de travail de la parallélisation au sein d'un nœud, sur `CPU` comme sur `GPU`.
+Elles sont construites par `nbh_polyhedron` puis traitées par `contact_polyhedron`.
 
 **Grille d'interactions.** Les interactions sont stockées dans une grille de cellules (un tableau de structures de
-tableaux) : chaque cellule contient un `GridExtraDynamicDataStorageT`, essentiellement un vecteur d'`Interaction`
-associé à un vecteur d'informations sur les particules. Cette organisation facilite la migration entre processus `MPI`
-des interactions qui restent actives d'un pas de temps au suivant. Voir
+tableaux) : chaque cellule contient un `GridExtraDynamicDataStorageT`, c'est-à-dire pour l'essentiel un vecteur
+d'`Interaction` associé à un vecteur d'informations sur les particules. Cette organisation facilite la migration, d'un
+processus `MPI` à l'autre, des interactions qui restent actives d'un pas de temps au suivant. Voir
 `src/interaction/include/exaDEM/interaction/grid_cell_interaction.hpp` et le paquet `extra_storage` d'exaNBody.
 
-**Classifier.** Pour rendre les noyaux `GPU` plus efficaces, `exaDEM` trie aussi les interactions par type dans une
-structure de tableaux, le `Classifier`, de sorte que chaque lancement de noyau ne traite qu'un type d'interaction, ce
-qui réduit la divergence entre threads `GPU`. Les interactions y sont placées (`classify_interactions`) et renvoyées
-dans la grille (`unclassify_interactions`) seulement quand les données changent réellement (migration entre cellules,
-E/S) ; sinon elles restent classées d'un pas de temps au suivant. Le classifier est la stratégie par défaut pour les
-sphères et les polyèdres. Voir [Vues, interactions et classifier](../../Developer/classifier.md).
+**Classifier.** Pour rendre les noyaux `GPU` plus efficaces, `exaDEM` trie également les interactions par type dans une
+structure de tableaux, le `Classifier` : chaque lancement de noyau ne traite ainsi qu'un seul type d'interaction, ce
+qui limite la divergence entre threads `GPU`. Les interactions n'y sont rangées (`classify_interactions`) puis
+renvoyées dans la grille (`unclassify_interactions`) que lorsque les données changent réellement (migration entre
+cellules, entrées/sorties) ; le reste du temps, elles restent classées d'un pas à l'autre. Le classifier est la
+stratégie par défaut, pour les sphères comme pour les polyèdres. Voir [Vues, interactions et classifier](../../Developer/classifier.md).
 
 ## Organisation des sommets
 
-Les sommets des polyèdres sont stockés dans une structure de grille séparée, `CellVertexField` (une grille de
-`VertexField`), réallouée par l'opérateur `compute_vertices` :
+Les sommets des polyèdres sont stockés à part, dans une grille dédiée, `CellVertexField` (une grille de
+`VertexField`), que réalloue l'opérateur `compute_vertices` :
 
 <figure markdown="span">
   ![Organisation des sommets](../../../en/images/structure_vertices.png){ width="700" }
@@ -251,7 +251,7 @@ Calcule les sommets de chaque polyèdre.
 | Paramètre | Défaut | Description |
 | :--- | :---: | :--- |
 | `resize_vertex` | `true` | redimensionne le stockage des sommets selon les données courantes |
-| `minimize_memory_footprint` | `false` | dimensionne le stockage de chaque cellule au plus grand nombre de sommets de ses formes, utile quand quelques particules ont beaucoup plus de sommets que les autres |
+| `minimize_memory_footprint` | `false` | dimensionne le stockage de chaque cellule selon le plus grand nombre de sommets parmi ses formes ; utile lorsque quelques particules ont beaucoup plus de sommets que les autres |
 
 ```yaml linenums="1"
 compute_new_vertices:

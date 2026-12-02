@@ -4,9 +4,10 @@ icon: material/chart-line
 
 # Extracteur de drivers
 
-L'**extracteur de drivers** enregistre des grandeurs des drivers dans un fichier de sortie. On ajoute des trackers,
-chacun identifié par un identifiant de driver et les champs à enregistrer. L'extracteur fait partie du déroulement par
-défaut, appelé tous les `simulation_driver_extractor_frequency` pas ; sans tracker, il ne fait rien.
+L'**extracteur de drivers** enregistre l'évolution de certaines grandeurs des drivers dans un fichier de sortie. On
+lui ajoute des trackers, chacun associé à un driver et à la liste des champs à enregistrer. L'extracteur fait partie du
+déroulement par défaut et s'exécute tous les `simulation_driver_extractor_frequency` pas ; en l'absence de tracker, il
+ne fait rien.
 
 ## Champs disponibles
 
@@ -25,8 +26,8 @@ défaut, appelé tous les `simulation_driver_extractor_frequency` pas ; sans tra
 
 ## Ajouter des trackers
 
-Les trackers sont enregistrés avec `register_driver_extractor`, chacun avec un `id` de driver et une liste de
-`fields` :
+Les trackers se déclarent avec `register_driver_extractor`, chacun avec l'`id` d'un driver et une liste de champs
+(`fields`) :
 
 ```yaml linenums="1"
 setup_drivers:
@@ -44,8 +45,8 @@ input_data:
      verbosity: true
 ```
 
-Avec `verbosity: true`, l'extracteur affiche des informations sur les trackers à l'initialisation. Après
-l'initialisation, `exaDEM` affiche aussi le résumé de l'extracteur :
+Avec `verbosity: true`, l'extracteur détaille les trackers enregistrés lors de l'initialisation. Une fois
+l'initialisation terminée, `exaDEM` affiche en outre le récapitulatif de l'extracteur :
 
 ```text
 ======= Driver Extractor ========
@@ -57,8 +58,8 @@ Tracked Driver Id: 1 | Fields: [ fy ]
 
 ## Format de sortie
 
-L'extracteur écrit un unique fichier texte, `DriverExtractor/data.txt`, avec l'historique en temps de tous les champs
-suivis. Chaque colonne s'appelle `champ_idDriver`, et la première colonne est toujours le temps physique :
+L'extracteur écrit un seul fichier texte, `DriverExtractor/data.txt`, qui contient l'historique de tous les champs
+suivis. Chaque colonne est nommée `champ_idDriver`, la première étant toujours le temps physique :
 
 ```text
 time vroty_2 fx_2 fy_2 fz_2 momy_2 fy_0 fy_1
@@ -71,7 +72,7 @@ time vroty_2 fx_2 fy_2 fz_2 momy_2 fy_0 fy_1
 
 !!! note
 
-    - Chaque tracker ajoute une ou plusieurs colonnes, dans l'ordre d'enregistrement des trackers et des champs.
-    - Des drivers absents ou inactifs donnent des valeurs nulles ou inchangées, selon l'état de la simulation.
+    - Chaque tracker ajoute une ou plusieurs colonnes, dans l'ordre de déclaration des trackers et des champs.
+    - Un driver absent ou inactif donne des valeurs nulles ou constantes, selon l'état de la simulation.
     - La colonne de temps est le temps physique, pas le numéro de pas.
-    - Les forces et moments des drivers sont réduits sur les processus MPI.
+    - Les forces et moments des drivers sont sommés sur l'ensemble des processus MPI.

@@ -4,8 +4,8 @@ icon: lucide/square
 
 # Paroi / surface
 
-Le driver surface est une paroi infinie, définie par son vecteur normal, son décalage (offset) et sa vitesse. Aucune
-vitesse angulaire n'est définie pour ce driver.
+Le driver surface représente une paroi plane infinie, définie par sa normale, sa position le long de cette normale
+(`offset`) et sa vitesse. Ce driver ne peut pas tourner.
 
 <figure markdown="span">
   ![Surface rigide](../../../en/images/rigid_surface_end.png){ width="400" }
@@ -41,7 +41,7 @@ Exemple : `example/spheres/rigid-surface/rigid_surface_linear_motion.msp`.
 
 !!! note
 
-    Le vecteur de mouvement ne peut être égal qu'à la normale ou à son opposé.
+    Le vecteur de mouvement doit être égal à la normale ou à son opposé.
 
 <figure markdown="span">
   ![Mouvement linéaire](../../../en/images/rigid_surface_linear_motion.gif){ width="400" }
@@ -72,10 +72,10 @@ Exemple : `example/spheres/rigid-surface/rigid_surface_linear_motion.msp`.
 
 !!! note
 
-    - L'aire `surface` de la paroi doit être donnée dans `state`.
-    - Le vecteur de mouvement est fixé à la normale.
-    - Quand $\sigma > 0$ et que la surface ne subit aucune force extérieure, la paroi se déplace dans le sens opposé à
-      sa normale.
+    - L'aire de la paroi (`surface`) doit être renseignée dans `state`.
+    - Le vecteur de mouvement est égal à la normale.
+    - Lorsque $\sigma > 0$ et qu'aucune force ne s'exerce sur la surface, la paroi se déplace dans le sens opposé à sa
+      normale.
 
 ### `SHAKER`
 

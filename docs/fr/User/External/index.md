@@ -6,9 +6,9 @@ icon: material/puzzle-plus-outline
 
 ## RSA_MPI
 
-`RSA_MPI` est une bibliothèque HPC qui génère des configurations aléatoires de boules sans recouvrement avec un
-algorithme RSA (Random Sequential Adsorption) sans biais. La stratégie séquentielle repose sur Ebeida et al. (2012) et
-a été étendue à MPI [[1]](../../References/index.md#josien2024). Voir
+`RSA_MPI` est une bibliothèque HPC qui génère des configurations aléatoires de boules sans recouvrement, au moyen
+d'un algorithme RSA (Random Sequential Adsorption) non biaisé. La stratégie séquentielle repose sur les travaux
+d'Ebeida et al. (2012), étendus au parallélisme MPI [[1]](../../References/index.md#josien2024). Voir
 [Paquets optionnels](../../BuildInstall/optional_packages.md#rsa_mpi) pour l'installer.
 
 ### `rsa_rnd_rad`
@@ -37,8 +37,9 @@ a été étendue à MPI [[1]](../../References/index.md#josien2024). Voir
 
 ### `rsa_vol_frac`
 
-Remplit la grille de particules avec l'algorithme RSA, en contrôlant la génération par des contraintes géométriques,
-des fractions volumiques et des types de particules. Il n'est prévu que pour l'initialisation d'une simulation.
+Remplit la grille de particules à l'aide de l'algorithme RSA, la génération étant contrôlée par des contraintes
+géométriques, des fractions volumiques et des types de particules. Cet opérateur est réservé à l'initialisation d'une
+simulation.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -99,8 +100,8 @@ des fractions volumiques et des types de particules. Il n'est prévu que pour l'
 
 !!! note
 
-    Le domaine défini par `bounds` doit être un multiple de la taille de cellule du bloc `domain`. Cet opérateur ne
-    nécessite pas `init_rcb_grid`.
+    Les dimensions du domaine défini par `bounds` doivent être des multiples de la taille de cellule du bloc
+    `domain`. Cet opérateur ne nécessite pas `init_rcb_grid`.
 
 Voir les exemples de [remise à l'échelle des formes](../../Tutorials/polyhedra_examples.md#exemple-6-remise-a-lechelle-des-formes)
 et de [génération RSA](../../Tutorials/spheres_examples.md#exemple-6-generation-de-particules-par-rsa).

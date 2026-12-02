@@ -1,6 +1,6 @@
 # **Kit de démarrage**
 
-Un jeu de données DEM minimal définit, en plus de la configuration par défaut :
+Un jeu de données DEM minimal complète la configuration par défaut avec les blocs suivants :
 
 ```yaml
 includes:        # config_spheres.msp ou config_polyhedra.msp
@@ -11,9 +11,9 @@ compute_force:   # gravité, loi de contact
 global:          # pas de temps, nombre de pas, fréquences de sortie
 ```
 
-Les pages suivantes construisent, bloc par bloc, le jeu de données de l'exemple du tambour tournant périodique
-(`example/spheres/rotating-drum/rotating-drum-periodic.msp`) : 5 520 sphères dans un tambour tournant autour de l'axe
-périodique `y`.
+Les pages suivantes construisent bloc par bloc le jeu de données de l'exemple du tambour tournant périodique
+(`example/spheres/rotating-drum/rotating-drum-periodic.msp`) : 5 520 sphères dans un tambour qui tourne autour de
+l'axe périodique `y`.
 
 - [**Contrôle global**](1_global.md) — pas de temps, nombre de pas, fréquences de sortie avec `global`
 - [**Domaine**](2_domain.md) — la boîte de simulation et la grille de cellules avec `domain`

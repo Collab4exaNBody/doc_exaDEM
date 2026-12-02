@@ -4,14 +4,14 @@ icon: lucide/files
 
 # Fichiers de configuration
 
-Chaque calcul lit, dans cet ordre :
+Chaque calcul lit successivement :
 
 1. `data/config/main-config.msp` — le graphe de simulation par défaut, installé avec exaDEM ;
 2. les fichiers listés sous sa clé `includes:` (`config_defaults.msp`, `config_numerical_schemes.msp`,
    `config_globals.msp`, `config_iteration_log.msp`, `config_iteration_dump.msp`, `config_paraview.msp`, ...) ;
-3. votre jeu de données, donné en ligne de commande, et les fichiers qu'il inclut.
+3. votre jeu de données, passé en ligne de commande, ainsi que les fichiers qu'il inclut.
 
-Un fichier lu plus tard **surcharge** les définitions précédentes clé par clé. Le bloc `simulation` par défaut exécute
+Chaque fichier **remplace**, clé par clé, les définitions lues avant lui. Le bloc `simulation` par défaut exécute
 une séquence fixe :
 
 ```yaml linenums="1"
@@ -40,20 +40,21 @@ simulation:
 
 ## Sphères ou polyèdres
 
-Un jeu de données **doit** inclure le fichier de configuration de son type de particules :
+Un jeu de données **doit** inclure le fichier de configuration correspondant à son type de particules :
 
 ```yaml linenums="1"
 includes:
   - config_spheres.msp      # ou config_polyhedra.msp, ou config_fragmentation.msp
 ```
 
-Ces fichiers remplacent les opérateurs laissés à `nop` dans le graphe par défaut par leur version sphères ou
-polyèdres (recherche de voisins `nbh_sphere` / `nbh_polyhedron`, migration des interactions, sorties ParaView, ...).
+Ces fichiers remplacent les opérateurs laissés à `nop` dans le graphe par défaut par leur version pour sphères ou
+pour polyèdres (recherche de voisins `nbh_sphere` / `nbh_polyhedron`, migration des interactions, sorties ParaView,
+...).
 
-## Hooks remplis par un jeu de données
+## Les hooks à renseigner
 
-Un jeu de données ne modifie jamais `simulation` : il remplit les **hooks** que ce bloc appelle. Un jeu de données
-typique définit :
+Un jeu de données ne modifie jamais `simulation` : il renseigne les **hooks**, c'est-à-dire les blocs appelés par
+`simulation`. Un jeu de données type définit :
 
 ```yaml linenums="1"
 includes:           # config_spheres.msp ou config_polyhedra.msp
@@ -66,12 +67,12 @@ compute_force:      # gravité, loi de contact, forces extérieures
 global:             # pas de temps, nombre de pas, fréquences de sortie
 ```
 
-## Surcharger et compléter
+## Remplacer ou compléter un bloc
 
 - `clé: valeur` remplace tout le bloc `clé` ;
-- dans une map, seules les clés données sont remplacées (par exemple `global: { simulation_end_iteration: 1000 }`
-  garde les autres valeurs globales) ;
-- `+clé: [ ... ]` ajoute des opérateurs à la fin du batch `clé` au lieu de le remplacer.
+- dans une map, seules les clés indiquées sont remplacées (par exemple, `global: { simulation_end_iteration: 1000 }`
+  conserve les autres valeurs globales) ;
+- `+clé: [ ... ]` ajoute des opérateurs à la fin du batch `clé`, sans le remplacer.
 
 ```yaml linenums="1"
 compute_force:          # remplace compute_force

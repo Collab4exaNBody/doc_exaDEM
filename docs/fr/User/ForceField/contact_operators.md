@@ -4,7 +4,8 @@ icon: material/tune-variant
 
 # Opérateurs de loi de contact
 
-Les opérateurs de loi de contact choisissent une loi de contact et fixent ses paramètres. Leurs noms suivent la règle :
+Les opérateurs de loi de contact sélectionnent une loi de contact et fixent ses paramètres. Leur nom est construit
+selon la règle suivante :
 
 ```text
 contact_[material_mode]_[particle_type]_[pure_contact_law]_[cohesion_law]
@@ -23,7 +24,7 @@ contact_[material_mode]_[particle_type]_[pure_contact_law]_[cohesion_law]
 
 !!! note "Noms courts"
 
-    Des noms simplifiés sont des équivalents stricts des noms complets :
+    Des noms abrégés, strictement équivalents aux noms complets, sont disponibles :
 
     | Nom court | Nom complet |
     | :--- | :--- |
@@ -34,20 +35,22 @@ contact_[material_mode]_[particle_type]_[pure_contact_law]_[cohesion_law]
 
 !!! note "Opérateurs de Hertz"
 
-    La loi `hertz` est définie à partir des matériaux des particules, donnés par groupe (voir
+    La loi `hertz` repose sur les matériaux des particules, définis par groupe (voir
     [Paramètres de contact de Hertz](multimat.md#parametres-de-contact-de-hertz)). Elle n'est donc disponible qu'en mode
     multi-matériaux, avec les opérateurs `contact_sphere_hertz_[cohesion_law]` : `contact_sphere_hertz_none`,
-    `contact_sphere_hertz_cohesive` et `contact_sphere_hertz_dmt`. Ils n'ont pas de paramètre `config` /
-    `config_driver` : les paramètres sont lus dans `multimat_contact_params_hertz` et `drivers_contact_params_hertz`.
+    `contact_sphere_hertz_cohesive` et `contact_sphere_hertz_dmt`. Ces opérateurs n'ont pas de
+    paramètre `config` / `config_driver` : leurs paramètres sont lus dans `multimat_contact_params_hertz` et
+    `drivers_contact_params_hertz`.
 
 !!! note
 
-    Les lois de contact sont symétriques : une interaction entre deux particules est stockée une seule fois dans les
-    listes d'interactions, et la loi de contact calcule la force (et le moment) des deux particules en une fois.
+    Les lois de contact sont symétriques : une interaction entre deux particules n'est stockée qu'une fois dans les
+    listes d'interactions, et la loi de contact calcule en une seule passe la force (et le moment) appliquée à chacune
+    des deux particules.
 
 ## Paramètres
 
-Un opérateur de contact `hooke` a les paramètres suivants :
+Un opérateur de contact `hooke` accepte les paramètres suivants :
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -79,8 +82,8 @@ Un opérateur de contact `hooke` a les paramètres suivants :
 
 !!! note
 
-    La loi `cohesive` ajoute une force de cohésion entre `rcut` et `rcut + dncut`, proportionnelle à la force de
-    cohésion `fc`.
+    La loi `cohesive` ajoute une force de cohésion entre `rcut` et `rcut + dncut`, dont l'intensité est fixée par
+    `fc`.
 
 !!! note
 

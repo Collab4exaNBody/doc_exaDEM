@@ -4,8 +4,8 @@ icon: material/weather-windy
 
 # Forces extérieures
 
-Les forces extérieures agissent sur les particules depuis des sources extérieures au système de particules : gravité,
-traînée d'un fluide, ou forces définies par l'utilisateur sur certaines particules ou régions.
+Les forces extérieures ont une origine extérieure au système de particules : gravité, traînée exercée par un fluide,
+ou encore forces définies par l'utilisateur sur certaines particules ou régions.
 
 ## `gravity_force`
 
@@ -26,7 +26,7 @@ avec $m$ la masse de la particule et $\mathbf{g}$ le vecteur gravité.
 
 ## `quadratic_force`
 
-Traînée quadratique modélisant le frottement de l'air ou d'un fluide :
+Traînée quadratique, qui modélise la résistance de l'air ou d'un fluide :
 
 $$
 \mathbf{f} = -\mu\,c_x\,\|\mathbf{v}\|\,\mathbf{v}
@@ -60,5 +60,5 @@ coefficient (1 par défaut).
 
 !!! note
 
-    La vitesse du fluide de chaque cellule est fixée par l'opérateur `set_cell_values` d'exaNBody. Voir
+    La vitesse du fluide dans chaque cellule est fixée par l'opérateur `set_cell_values` d'exaNBody. Voir
     [l'exemple du jet](../../Tutorials/spheres_examples.md#exemple-7-jet).

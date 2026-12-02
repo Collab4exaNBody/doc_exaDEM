@@ -4,9 +4,9 @@ icon: material/earth
 
 # Exemples publics
 
-Exemples qui illustrent certaines possibilités d'`exaDEM`, issus du dépôt
-[exadem-public-examples](https://github.com/Collab4exaNBody/exadem-public-examples). Ils ne sont pas forcément
-maintenus avec les dernières versions.
+Ces exemples, tirés du dépôt [exadem-public-examples](https://github.com/Collab4exaNBody/exadem-public-examples),
+illustrent certaines possibilités d'`exaDEM`. Ils ne sont pas nécessairement tenus à jour avec les dernières
+versions.
 
 ## Exemple 1
 

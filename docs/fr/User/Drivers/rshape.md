@@ -4,10 +4,10 @@ icon: lucide/triangle
 
 # RShape / maillage
 
-Le driver RShape est construit à partir d'un fichier `.stl` (stéréolithographie) ou `.shp` (forme), comme un maillage
-de faces. Il permet de mettre rapidement en place des géométries complexes, par exemple issues de la CAO. Les faces
-d'un driver RShape sont traitées comme un sphéro-polyèdre : une fine couche (le rayon de Minkowski) est ajoutée autour
-de chaque face.
+Le driver RShape est un maillage de faces construit à partir d'un fichier `.stl` (stéréolithographie) ou `.shp`
+(forme). Il permet de mettre rapidement en place des géométries complexes, issues par exemple de la CAO. Ses faces sont
+traitées comme celles d'un sphéro-polyèdre : une fine couche, d'épaisseur égale au rayon de Minkowski, entoure chacune
+d'elles.
 
 <figure markdown="span">
   ![RShape](../../../en/images/ExaDEM/stl_mixte_end.png){ width="400" }
@@ -92,7 +92,7 @@ de chaque face.
 
 !!! note
 
-    La masse `mass` du driver doit être donnée.
+    La masse du driver (`mass`) doit être renseignée.
 
 ### `LINEAR_COMPRESSIVE_MOTION`
 
@@ -112,8 +112,8 @@ de chaque face.
 
 !!! note
 
-    La masse `mass` et la surface `surface` du driver doivent être données. Sans `surface`, `exaDEM` propose la somme
-    des aires des faces du RShape.
+    La masse (`mass`) et l'aire (`surface`) du driver doivent être renseignées. Si `surface` est absent, `exaDEM`
+    suggère la somme des aires des faces du RShape.
 
 ### `SHAKER`
 
@@ -159,7 +159,7 @@ Exemple (le paquet RSA est requis) : `example/spheres/stl-mesh/tore_expression_m
   ![Tore piloté par expression](../../../en/images/tore_expr.gif){ width="700" }
 </figure>
 
-Une expression peut aussi imposer un moment :
+Une expression peut également imposer un moment :
 
 ```yaml linenums="1"
 - register_stl_mesh:
@@ -181,8 +181,8 @@ Une expression peut aussi imposer un moment :
          momz: 5
 ```
 
-Exemple : `example/polyhedra/imposed_driver_moment/driver_expr_mom.msp`, qui correspond à la section suivante. Un autre
-exemple, `example/spheres/cylinder_stl`, est une variante amusante du
+Exemple : `example/polyhedra/imposed_driver_moment/driver_expr_mom.msp`, en lien avec la section suivante. Un autre
+exemple, `example/spheres/cylinder_stl`, propose une variante amusante du
 [tambour tournant des démonstrations](../../Tutorials/showcases.md#simulation-dun-tambour-tournant) :
 
 <figure markdown="span">
@@ -191,19 +191,19 @@ exemple, `example/spheres/cylinder_stl`, est une variante amusante du
 
 ## Moment constant avec rétroaction de l'échantillon
 
-Un moment constant peut être appliqué en tenant compte de la rétroaction de l'échantillon sur le driver. La définition
-du driver doit contenir :
+Il est possible d'appliquer un moment constant tout en tenant compte de la rétroaction de l'échantillon sur le
+driver. La définition du driver doit alors comporter :
 
 - `center` : le centre de rotation du driver ;
 - `inertia` : l'inertie en rotation du driver ;
 - `mass` : la masse du driver.
 
-Comme pour la vitesse angulaire, ce mécanisme n'est pas un `motion_type`.
+Comme le pilotage en vitesse angulaire, ce mécanisme ne relève pas d'un `motion_type`.
 
 !!! note
 
-    Le moment appliqué est restreint à la direction donnée dans le slot `moment` : seule la composante selon cette
-    direction est appliquée.
+    Le moment appliqué est limité à la direction indiquée dans le slot `moment` : seule sa composante selon cette
+    direction est prise en compte.
 
 ```yaml linenums="1"
 setup_drivers:

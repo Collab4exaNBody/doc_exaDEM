@@ -6,9 +6,9 @@ icon: material/function-variant
 
 ## Schéma de Verlet vitesse
 
-L'intégration en temps d'`exaDEM` utilise la forme en vitesse de l'algorithme de Störmer-Verlet, plus connue sous le
-nom de *Verlet vitesse* (velocity-Verlet). Elle est simple, stable et précise, et bien adaptée aux simulations DEM. À
-chaque pas de temps :
+L'intégration en temps d'`exaDEM` repose sur la formulation en vitesse de l'algorithme de Störmer-Verlet, plus connue
+sous le nom de *Verlet vitesse* (velocity-Verlet). Simple, stable et précise, elle convient bien aux simulations DEM.
+Chaque pas de temps se déroule ainsi :
 
 1. position au pas complet :
 
@@ -22,7 +22,7 @@ chaque pas de temps :
     \mathbf{v}\left(t + \tfrac{\Delta t}{2}\right) = \mathbf{v}(t) + \mathbf{a}(t)\,\frac{\Delta t}{2}
     $$
 
-3. accélération au pas complet $\mathbf{a}(t + \Delta t)$, à partir des forces calculées avec les positions
+3. calcul de l'accélération au pas complet $\mathbf{a}(t + \Delta t)$, à partir des forces évaluées aux positions
    $\mathbf{x}(t + \Delta t)$ ;
 
 4. vitesse au pas complet :
@@ -31,8 +31,8 @@ chaque pas de temps :
     \mathbf{v}(t + \Delta t) = \mathbf{v}\left(t + \tfrac{\Delta t}{2}\right) + \frac{1}{2}\,\mathbf{a}(t + \Delta t)\,\Delta t
     $$
 
-Le schéma est défini dans `data/config/config_numerical_schemes.msp`. Écrit étape par étape (sans les optimisations de
-chargement des champs décrites plus bas), il s'écrit :
+Le schéma est défini dans `data/config/config_numerical_schemes.msp`. Développé étape par étape, sans les
+optimisations de chargement des champs décrites plus bas, il s'écrit :
 
 ```yaml linenums="1"
 numerical_scheme: numerical_scheme_verlet
@@ -54,9 +54,9 @@ numerical_scheme_verlet:
 
 !!! note
 
-    Pour éviter de charger plusieurs fois les mêmes champs, certains de ces opérateurs sont regroupés dans
-    `combined_compute_prolog` et `combined_compute_epilog`, et la configuration par défaut intercale aussi les
-    équivalents pour les drivers de plusieurs étapes (`push_f_v_r_driver`, `force_to_accel_driver`, ...) :
+    Pour ne pas charger plusieurs fois les mêmes champs, certains de ces opérateurs sont regroupés dans
+    `combined_compute_prolog` et `combined_compute_epilog`. La configuration par défaut insère également, pour
+    plusieurs étapes, leur équivalent appliqué aux drivers (`push_f_v_r_driver`, `force_to_accel_driver`, ...) :
 
     ```yaml linenums="1" title="config_numerical_schemes.msp"
     --8<-- "docs/files/config_numerical_schemes.msp"
@@ -66,21 +66,21 @@ exaNBody fournit des opérateurs génériques d'intégration du premier ordre
 (`exaNBody/src/exanb/push_vec3_1st_order_xform.cpp`) :
 
 - `push_v_r` : positions à partir des vitesses ;
-- `push_f_v` : vitesses à partir des forces (c'est-à-dire des accélérations) ;
-- `push_f_r` : positions à partir des forces (c'est-à-dire des accélérations) ;
+- `push_f_v` : vitesses à partir des forces (via les accélérations) ;
+- `push_f_r` : positions à partir des forces (via les accélérations) ;
 
 et un opérateur du second ordre (`exaNBody/src/exanb/push_vec3_2nd_order_xform.cpp`) :
 
-- `push_f_v_r` : positions à partir des vitesses et des forces (c'est-à-dire des accélérations).
+- `push_f_v_r` : positions à partir des vitesses et des forces (via les accélérations).
 
-Les positions étant exprimées dans un repère réduit dans `exaDEM`, l'argument `xform_mode: INV_XFORM` est obligatoire
-avec tout opérateur qui met à jour les positions des particules.
+Comme `exaDEM` exprime les positions dans un repère réduit, l'argument `xform_mode: INV_XFORM` est obligatoire pour
+tout opérateur qui met à jour les positions des particules.
 
 ## Opérateurs
 
-Chaque opérateur est décrit ci-dessous, pour pouvoir les réordonner, en ajouter ou en retirer afin de construire un
-autre schéma d'intégration. Pour des raisons de performance, certains sont regroupés dans `combined_compute_prolog` et
-`combined_compute_epilog`.
+Les opérateurs sont décrits un par un ci-dessous : on peut ainsi les réordonner, en ajouter ou en retirer pour
+construire un autre schéma d'intégration. Pour des raisons de performance, certains sont regroupés dans
+`combined_compute_prolog` et `combined_compute_epilog`.
 
 ### `reset_force_moment`
 
@@ -92,8 +92,8 @@ Remet à zéro les champs de force et de moment.
 
 ### `force_to_accel`
 
-Calcule les accélérations des particules à partir des forces et de la masse, $\mathbf{f} = m\,\mathbf{a}$, avec
-$\mathbf{f}$ la somme des forces appliquées à la particule.
+Calcule l'accélération de chaque particule à partir des forces et de sa masse, selon $\mathbf{f} = m\,\mathbf{a}$, où
+$\mathbf{f}$ est la somme des forces appliquées à la particule.
 
 ```yaml
 - force_to_accel
@@ -101,8 +101,8 @@ $\mathbf{f}$ la somme des forces appliquées à la particule.
 
 ### `push_to_quaternion`
 
-Met à jour les orientations $Q$ des particules à partir des vitesses angulaires $\omega$ et des accélérations
-angulaires $\dot\omega$. Paramètre : `dt_scale`, coefficient appliqué à $\Delta t$.
+Met à jour l'orientation $Q$ des particules à partir de leur vitesse angulaire $\omega$ et de leur accélération
+angulaire $\dot\omega$. Paramètre : `dt_scale`, coefficient multiplicateur de $\Delta t$.
 
 $$
 Q \leftarrow Q + Q\,\omega\,\Delta t, \qquad Q \leftarrow \frac{Q}{\|Q\|}, \qquad
@@ -116,7 +116,7 @@ $$
 ### `push_to_angular_velocity`
 
 Met à jour les vitesses angulaires, $\omega \leftarrow \omega + \dot\omega\,\frac{\Delta t^2}{2}$. Paramètre :
-`dt_scale`, coefficient appliqué à $\Delta t$.
+`dt_scale`, coefficient multiplicateur de $\Delta t$.
 
 ```yaml
 - push_to_angular_velocity: { dt_scale: 1.0 }
@@ -128,9 +128,9 @@ Met à jour les vitesses angulaires, $\omega \leftarrow \omega + \dot\omega\,\fr
 
 ### `push_to_angular_acceleration`
 
-Calcule les accélérations angulaires à partir des moments et de l'inertie : la vitesse angulaire est exprimée dans le
-repère de la particule, $\omega_b = \bar{Q}\,\omega$ (avec $\bar{Q}$ le conjugué de $Q$), $\dot\omega_b$ est calculée à
-partir du moment et de l'inertie, et $\dot\omega = Q\,\dot\omega_b$.
+Calcule l'accélération angulaire à partir du moment et de l'inertie. La vitesse angulaire est d'abord exprimée dans
+le repère propre de la particule, $\omega_b = \bar{Q}\,\omega$ (où $\bar{Q}$ est le conjugué de $Q$) ; on en déduit
+$\dot\omega_b$ grâce au moment et à l'inertie, puis $\dot\omega = Q\,\dot\omega_b$.
 
 ```yaml
 - push_to_angular_acceleration

@@ -4,22 +4,23 @@ icon: material/layers-triple-outline
 
 # Multi-matériaux
 
-Avec les opérateurs `singlemat`, la loi de contact utilise les mêmes paramètres pour toutes les interactions. En mode
-`multimat`, les paramètres dépendent des **groupes** des particules en interaction, et du driver pour les contacts
-particule-driver.
+Avec les opérateurs `singlemat`, la loi de contact applique les mêmes paramètres à toutes les interactions. En mode
+`multimat`, les paramètres dépendent des **groupes** des deux particules en interaction, ou du driver concerné pour un
+contact particule-driver.
 
 !!! note
 
     Pour la loi `hooke`, contrairement à d'autres codes DEM, les coefficients ne sont **pas** déduits de propriétés
-    matériaux (coefficient de Poisson, module d'Young). Pour la loi `hertz`, la force normale est déduite du module
-    d'Young et du coefficient de Poisson de chaque groupe, voir
+    matériaux (coefficient de Poisson, module d'Young). Pour la loi `hertz` en revanche, la force normale découle du
+    module d'Young et du coefficient de Poisson de chaque groupe ; voir
     [Paramètres de contact de Hertz](#parametres-de-contact-de-hertz).
 
 !!! info "Groupes (depuis exaDEM 1.2.3)"
 
-    Les paramètres multi-matériaux sont indexés par le `group` (un champ entier des particules) et non plus par le
-    `type`. Cela découple la forme (`type`) de la loi de contact (`group`) : plusieurs types peuvent partager un même
-    groupe. Les groupes sont affectés avec le paramètre `group` de `set_fields` ou avec `set_group`, voir
+    Les paramètres multi-matériaux sont désormais indexés par le `group` (un champ entier des particules) et non plus
+    par le `type`. La forme (`type`) est ainsi découplée de la loi de contact (`group`), et plusieurs types peuvent
+    partager un même groupe. Les groupes s'affectent avec le paramètre `group` de `set_fields` ou avec `set_group` ;
+    voir
     [Champs des particules](../Particles/fields.md). Les anciens paramètres `mat1`/`mat2`/`mat` (noms de types) sont
     remplacés par `group1`/`group2`/`group`.
 
@@ -49,13 +50,13 @@ Utilisez l'un des opérateurs `contact_multimat_[*]_[*]_[*]` :
       - contact_sphere_hertz_none
     ```
 
-Les exemples ci-dessous définissent les paramètres de deux groupes (**0** et **1**) et d'un driver d'identifiant
+Les exemples ci-dessous définissent les paramètres pour deux groupes (**0** et **1**) et un driver d'identifiant
 **0**.
 
 ## Paramètres particule-particule
 
-`multimat_contact_params` définit les paramètres de contact entre groupes de particules. Chaque liste a une valeur par
-paire de groupes.
+`multimat_contact_params` définit les paramètres de contact entre groupes de particules. Chaque liste contient une
+valeur par paire de groupes.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -94,12 +95,12 @@ Avec `default_config` :
    default_config: { kn: 15000, kt: 12000, kr: 0.0, mu: 0.3, damp_rate: 0.999 }
 ```
 
-Un exemple complet : [`rotating-multimat.msp`](https://github.com/Collab4exaNBody/exaDEM/blob/main/example/polyhedra/multimat/rotating-multimat.msp).
+Exemple complet : [`rotating-multimat.msp`](https://github.com/Collab4exaNBody/exaDEM/blob/main/example/polyhedra/multimat/rotating-multimat.msp).
 
 ## Paramètres particule-driver
 
-`drivers_contact_params` définit les paramètres de contact entre groupes de particules et drivers. Chaque liste a une
-valeur par paire (groupe, driver).
+`drivers_contact_params` définit les paramètres de contact entre les groupes de particules et les drivers. Chaque
+liste contient une valeur par paire (groupe, driver).
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -121,22 +122,23 @@ valeur par paire (groupe, driver).
 
 !!! note
 
-    Chaque driver ajouté à une simulation multi-matériaux a besoin de paramètres de contact avec les groupes de
+    Tout driver ajouté à une simulation multi-matériaux doit disposer de paramètres de contact avec les groupes de
     particules.
 
 ## Paramètres de contact de Hertz
 
-La loi `hertz` a ses propres opérateurs de paramètres, `multimat_contact_params_hertz` (particule-particule) et
-`drivers_contact_params_hertz` (particule-driver), qui remplacent `multimat_contact_params` et `drivers_contact_params`
-avec les opérateurs `contact_sphere_hertz_[*]`. Il n'y a pas de `kn` : la force normale est définie par le module
-d'Young réduit $E^*$ de chaque paire, calculé à partir du module d'Young et du coefficient de Poisson des matériaux
+La loi `hertz` dispose de ses propres opérateurs de paramètres, `multimat_contact_params_hertz` (particule-particule)
+et `drivers_contact_params_hertz` (particule-driver), qui remplacent `multimat_contact_params` et
+`drivers_contact_params` lorsque l'on utilise les opérateurs `contact_sphere_hertz_[*]`. Il n'y a pas de `kn` : la
+force normale est déterminée par le module d'Young réduit $E^*$ de chaque paire, calculé à partir du module d'Young et
+du coefficient de Poisson des matériaux
 (voir [la loi `hertz`](contact_laws.md#hertz-force-normale-elastique-non-lineaire-spheres)). Les autres paramètres ont
 le même sens que pour la loi `hooke`.
 
 ### `multimat_contact_params_hertz`
 
-Les matériaux (`young`, `poisson`) sont donnés **par groupe** (une valeur par groupe) et $E^*$ est calculé pour chaque
-paire de groupes. Les autres listes ont une valeur par paire de groupes listée.
+Les matériaux (`young`, `poisson`) sont donnés **par groupe** (une valeur par groupe), et $E^*$ est calculé pour
+chaque paire de groupes. Les autres listes contiennent une valeur par paire de groupes déclarée.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -165,14 +167,14 @@ paire de groupes. Les autres listes ont une valeur par paire de groupes listée.
    damprate:  [  0.999, 0.999, 0.999 ]
 ```
 
-`default_config` est un jeu unique de paramètres avec les clés `kt`, `kr`, `mu`, `damp_rate` (et en option
-`fc`/`dncut`, `gamma`), et soit `estar` (le module d'Young réduit, donné directement), soit `young` et `poisson` (un
-contact entre deux particules de ce matériau).
+`default_config` est un jeu unique de paramètres comprenant les clés `kt`, `kr`, `mu`, `damp_rate` (et, en option,
+`fc`/`dncut` et `gamma`), ainsi que soit `estar` (le module d'Young réduit, donné directement), soit `young` et
+`poisson` (le contact est alors celui de deux particules de ce matériau).
 
 ### `drivers_contact_params_hertz`
 
-Les matériaux des groupes viennent de `multimat_contact_params_hertz`, qui doit donc être appelé avant avec `young` et
-`poisson` ; les matériaux des drivers sont donnés par `driver_young` et `driver_poisson` (une valeur par driver).
+Les matériaux des groupes sont repris de `multimat_contact_params_hertz`, qui doit donc être appelé auparavant avec
+`young` et `poisson` ; ceux des drivers sont donnés par `driver_young` et `driver_poisson` (une valeur par driver).
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -197,21 +199,23 @@ Les matériaux des groupes viennent de `multimat_contact_params_hertz`, qui doit
 
 !!! note
 
-    Un driver rigide (par exemple un plan) se modélise avec un très grand module d'Young, par exemple
-    `driver_young: [ 1.e40 ]`, de sorte que $E^* = E / (1 - \nu^2)$ avec $E$ et $\nu$ le matériau de la particule.
+    Un driver rigide (un plan, par exemple) se modélise avec un très grand module d'Young, tel que
+    `driver_young: [ 1.e40 ]` ; on obtient alors $E^* = E / (1 - \nu^2)$, où $E$ et $\nu$ caractérisent le matériau de
+    la particule.
 
 !!! note
 
     Les opérateurs `contact_sphere_hertz_[*]` arrêtent la simulation si $E^*$ n'est pas défini pour une paire de
-    groupes (`young` et `poisson` absents de `multimat_contact_params_hertz`), et affichent un avertissement s'il n'est
-    pas défini pour une paire (groupe, driver).
+    groupes (`young` et `poisson` absents de `multimat_contact_params_hertz`), et affichent un simple avertissement
+    s'il manque pour une paire (groupe, driver).
 
 ## Vérifier les groupes
 
 `check_group_completeness` (depuis la 1.2.3, sans paramètre) vérifie que le nombre de groupes configuré dans
 `multimat_cp` (par `multimat_contact_params` et/ou `drivers_contact_params`) ou dans `multimat_hertz_cp` (par
-`multimat_contact_params_hertz` et/ou `drivers_contact_params_hertz`) couvre le plus grand indice `group` des
-particules. La simulation s'arrête si une particule référence un groupe sans paramètres de contact.
+`multimat_contact_params_hertz` et/ou `drivers_contact_params_hertz`) couvre bien le plus grand indice `group` présent
+parmi les particules. La simulation s'arrête si une particule appartient à un groupe dépourvu de paramètres de
+contact.
 
 ```yaml
 - check_group_completeness
@@ -219,5 +223,5 @@ particules. La simulation s'arrête si une particule référence un groupe sans 
 
 !!! note
 
-    Cet opérateur ne fait rien si ni `multimat_cp` ni `multimat_hertz_cp` n'existe encore : il peut donc être placé
-    n'importe où après les opérateurs de paramètres de contact, typiquement juste avant `compute_force`.
+    Cet opérateur ne fait rien tant que ni `multimat_cp` ni `multimat_hertz_cp` n'existe : on peut donc le placer
+    n'importe où après les opérateurs de paramètres de contact, en général juste avant `compute_force`.

@@ -4,8 +4,8 @@ icon: lucide/cylinder
 
 # Tambour tournant / cylindre
 
-Le driver cylindre est un cylindre infini, qui peut tourner autour de son axe. Il est défini par son centre, son axe,
-son rayon, sa vitesse et sa vitesse angulaire.
+Le driver cylindre représente un cylindre infini, éventuellement en rotation autour de son axe. Il est défini par son
+centre, son axe, son rayon, sa vitesse et sa vitesse angulaire.
 
 <figure markdown="span">
   ![Tambour tournant](../../../en/images/rotating_drum_end.png){ width="400" }
@@ -19,7 +19,7 @@ son rayon, sa vitesse et sa vitesse angulaire.
 | `state` | état du cylindre : `radius` et `center` (requis), `axis`, `vel` (défaut `[0,0,0]`), `vrot` (défaut `[0,0,0]`), `rv`, `ra` |
 | `params` | paramètres de mouvement, défaut `{ motion_type: STATIONARY }` |
 
-`axis` sélectionne les directions de la section du cylindre : `[1, 0, 1]` donne un cylindre infini selon $y$.
+`axis` indique les directions qui forment la section du cylindre : `[1, 0, 1]` donne un cylindre infini selon $y$.
 
 ### `STATIONARY`
 
@@ -30,7 +30,7 @@ son rayon, sa vitesse et sa vitesse angulaire.
    params: { motion_type: STATIONARY }
 ```
 
-Un tambour tournant est un cylindre fixe avec une vitesse angulaire, par exemple `vrot: [0, 0.5, 0]`.
+Un tambour tournant n'est autre qu'un cylindre fixe doté d'une vitesse angulaire, par exemple `vrot: [0, 0.5, 0]`.
 
 ### `SHAKER`
 

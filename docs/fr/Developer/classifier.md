@@ -4,16 +4,16 @@ icon: material/sitemap-outline
 
 # Vues, interactions et classifier
 
-`exaDEM` stocke l'essentiel de ses données volumineuses par élément (interactions, grilles de projection des drivers,
+`exaDEM` range l'essentiel de ses données volumineuses par élément (interactions, grilles de projection des drivers,
 sauvegardes des positions des polyèdres, gestion des listes de voisins sur GPU, ...) dans des conteneurs propriétaires
-en structure de tableaux, et les expose aux noyaux de calcul par une `View` légère et non propriétaire construite sur
-`onika::cuda::span`. Cette page a trois parties :
+organisés en structure de tableaux. Il les expose aux noyaux de calcul à travers une `View`, objet léger et non
+propriétaire construit sur `onika::cuda::span`. Cette page comporte trois parties :
 
-- [Vues](#vues) : ce qu'est une `View`, comme motif général du code ;
+- [Vues](#vues) : ce qu'est une `View`, motif récurrent dans le code ;
 - [Interactions](#interactions) : les structures d'interaction (`InteractionPair`, `Interaction`,
   `InnerBondInteraction`, `PlaceholderInteraction`), et comment leur ajouter un champ ;
 - [Classifier](#classifier-classifiercontainer-et-classifierdispatcher) : `Classifier`, `ClassifierContainer` et
-  `ClassifierDispatcher`, la mécanique de stockage et de répartition construite sur les deux.
+  `ClassifierDispatcher`, les mécanismes de stockage et d'aiguillage qui reposent sur les deux notions précédentes.
 
 <figure markdown="span">
   ![Classifier](../../en/images/Classifier.png)
@@ -28,8 +28,9 @@ en structure de tableaux, et les expose aux noyaux de calcul par une `View` lég
 
 ### Qu'est-ce qu'une `View`
 
-`View` n'est pas une classe unique mais une convention suivie par plusieurs classes de stockage propriétaires sans
-autre lien entre elles. Une classe qui la suit déclare une `struct View` imbriquée et une méthode `.view()` :
+`View` n'est pas une classe à proprement parler, mais une convention adoptée par plusieurs classes de stockage
+propriétaires, par ailleurs sans lien entre elles. Une classe qui la respecte déclare une `struct View` imbriquée et
+une méthode `.view()` :
 
 - la classe propriétaire stocke ses données dans des `CudaMMVector<T>` (un par champ, pour les organisations en
   structure de tableaux) ou un autre conteneur propriétaire ;
@@ -37,9 +38,10 @@ autre lien entre elles. Une classe qui la suit déclare une `struct View` imbriq
   propriétaire `{ T* data; size_t size; }` qui pointe sur la même mémoire (unifiée CUDA) ;
 - `.view()` construit une `View` à partir de l'état courant de l'objet propriétaire.
 
-Une `View` est trivialement copiable et peut être capturée par valeur dans un foncteur `parallel_for` / noyau GPU,
-contrairement à l'objet propriétaire. C'est la raison d'être du motif : construire le stockage propriétaire sur l'hôte
-(redimensionner, remplir, ...), puis donner au noyau une `View` peu coûteuse et appelable sur GPU.
+Contrairement à l'objet propriétaire, une `View` est trivialement copiable et peut être capturée par valeur dans un
+foncteur `parallel_for` ou un noyau GPU. C'est toute la raison d'être de ce motif : on construit le stockage
+propriétaire sur l'hôte (redimensionnement, remplissage, ...), puis on transmet au noyau une `View` peu coûteuse et
+utilisable sur GPU.
 
 <div class="center-table" markdown>
 
@@ -56,7 +58,7 @@ contrairement à l'objet propriétaire. C'est la raison d'être du motif : const
 
 ### Exemple d'utilisation
 
-Le cas le plus simple du motif, `DEMBackupData` (`polyhedron/backup_dem.hpp`) :
+L'exemple le plus simple de ce motif est `DEMBackupData` (`polyhedron/backup_dem.hpp`) :
 
 ```cpp linenums="1"
 struct DEMBackupData {
@@ -72,8 +74,8 @@ struct DEMBackupData {
 };
 ```
 
-et son utilisation : construire une `View` à partir de l'objet propriétaire, puis lire/écrire un champ à travers elle
-comme sur le `CudaMMVector` propriétaire (`operator[]` / `.data()`), sans posséder la mémoire :
+Pour l'utiliser, on construit une `View` à partir de l'objet propriétaire, puis on lit ou écrit un champ à travers
+elle comme on le ferait sur le `CudaMMVector` propriétaire (`operator[]` / `.data()`), sans posséder la mémoire :
 
 ```cpp linenums="1"
 int idx = 50;
@@ -90,11 +92,11 @@ double value = view.data_[view.index_map_[idx]];
 
 ## Interactions
 
-Indépendamment de leur stockage, les interactions forment une petite famille de structures C++
-(`exaDEM/interaction/`), les boîtes de gauche et de droite du schéma ci-dessus. Chacune commence par un
-`InteractionPair pair_`, qui contient la *topologie* de l'interaction (qui interagit avec qui) et est identique pour
-toutes les sortes d'interactions ; ce qui suit `pair_` contient l'*état physique* propre à chaque sorte, différent pour
-un contact et une liaison interne.
+Quel que soit leur mode de stockage, les interactions sont représentées par une petite famille de structures C++
+(`exaDEM/interaction/`), qui correspondent aux boîtes de gauche et de droite du schéma ci-dessus. Chacune commence par
+un `InteractionPair pair_`, qui décrit la *topologie* de l'interaction (qui interagit avec qui) et ne dépend pas de sa
+nature ; les membres qui suivent `pair_` décrivent l'*état physique*, différent selon qu'il s'agit d'un contact ou
+d'une liaison interne.
 
 <div class="center-table" markdown>
 
@@ -107,8 +109,8 @@ un contact et une liaison interne.
 
 </div>
 
-Les champs propres à chaque sorte ne sont pas de simples membres publics : ils se lisent et s'écrivent par
-`operator[]` avec une étiquette de l'espace de noms `attr`, `I[attr::NOM]`, sur toute `Interaction` /
+Ces champs spécifiques ne sont pas de simples membres publics : on les lit et on les écrit au moyen d'`operator[]`
+et d'une étiquette de l'espace de noms `attr`, sous la forme `I[attr::NOM]`, sur toute `Interaction` ou
 `InnerBondInteraction` :
 
 ```cpp
@@ -116,25 +118,26 @@ Vec3d f = I[attr::friction];
 I[attr::moment] = Vec3d{0, 0, 0};
 ```
 
-Le même `operator[](attr::NOM)` fonctionne aussi sur un `ClassifierContainer<IT>` entier ou sur sa `View`, et renvoie
-alors le tableau du champ au lieu d'une valeur.
+Le même `operator[](attr::NOM)` s'applique aussi à un `ClassifierContainer<IT>` entier ou à sa `View` ; il renvoie
+alors le tableau complet du champ au lieu d'une valeur unique.
 
-`PlaceholderInteraction` est la forme *à type effacé*, utilisée dès que le code conserve, déplace ou trie une
-interaction sans savoir à la compilation si c'est un contact ou une liaison interne : son tampon est réinterprété comme
-la vraie structure avec `.as<T>()` une fois la sorte connue (par `pair_.type_`).
+`PlaceholderInteraction` en est la forme *à type effacé* : elle sert chaque fois que le code conserve, déplace ou
+trie une interaction sans savoir, à la compilation, s'il s'agit d'un contact ou d'une liaison interne. Une fois la
+nature connue (grâce à `pair_.type_`), son tampon est réinterprété comme la structure réelle avec `.as<T>()`.
 
 !!! warning "Attention"
 
-    Les fichiers de dump/reprise stockent `PlaceholderInteraction` en octets bruts : ajouter, supprimer ou réordonner
-    des champs d'`Interaction` / `InnerBondInteraction` change son organisation en mémoire et **casse la compatibilité
-    binaire avec les fichiers de dump** contenant des interactions écrits auparavant.
+    Les fichiers de dump et de reprise stockent `PlaceholderInteraction` sous forme d'octets bruts : ajouter, supprimer
+    ou réordonner des champs d'`Interaction` / `InnerBondInteraction` modifie son organisation en mémoire et **rompt la
+    compatibilité binaire avec les fichiers de dump** contenant des interactions écrits auparavant.
 
 ### Ajouter un attribut à une structure d'interaction
 
-`Interaction`, `InnerBondInteraction`, `ClassifierContainer<IT>` et `ClassifierContainer<IT>::View` ne déclarent **pas**
-leurs champs directement : chacun est généré à partir d'une liste de champs en X-macro par la mécanique de
-`interaction_decoration.hpp` (voir le long commentaire « DANGER ZONE » en tête de ce fichier pour toutes les
-précautions). En pratique, ajouter un champ à une interaction revient à ajouter une ligne à l'une de deux listes :
+`Interaction`, `InnerBondInteraction`, `ClassifierContainer<IT>` et `ClassifierContainer<IT>::View` ne déclarent
+**pas** directement leurs champs : ceux-ci sont générés à partir d'une liste en X-macro par les mécanismes de
+`interaction_decoration.hpp` (le long commentaire « DANGER ZONE » en tête de ce fichier détaille toutes les
+précautions à prendre). En pratique, ajouter un champ à une interaction revient à ajouter une ligne dans l'une des
+deux listes suivantes :
 
 - `EXADEM_INTERACTION_FIELDS`, dans `src/interaction/include/exaDEM/interaction/interaction.hpp`, pour `Interaction`
   (contacts particule-particule et particule-driver) ;
@@ -147,22 +150,23 @@ précautions). En pratique, ajouter un champ à une interaction revient à ajout
   X(exanb::Vec3d, moment, 1, NEW_TAG)
 ```
 
-Ajoutez une ligne `X(TYPE, NOM, INDEX, NEW_TAG)`, avec `INDEX` égal à la longueur courante de la liste (`2` ici).
-L'étiquette `attr::NOM`, l'accesseur `operator[](attr::NOM)` et le stockage dans `ClassifierContainer<IT>` et sa `View`
-sont tous générés à partir de cette ligne.
+Ajoutez une ligne `X(TYPE, NOM, INDEX, NEW_TAG)`, où `INDEX` est égal à la longueur actuelle de la liste (`2` ici).
+L'étiquette `attr::NOM`, l'accesseur `operator[](attr::NOM)` et le stockage correspondant dans
+`ClassifierContainer<IT>` et sa `View` sont tous générés à partir de cette seule ligne.
 
-Utilisez `NEW_TAG`, sauf si le champ existe déjà sous le même nom dans l'*autre* liste (comme `friction`, utilisé par
-`Interaction` et `InnerBondInteraction`) : écrivez alors `SHARED_TAG`, pour que le nom ne soit pas déclaré deux fois.
+Utilisez `NEW_TAG`, sauf si un champ du même nom existe déjà dans l'*autre* liste (comme `friction`, commun à
+`Interaction` et à `InnerBondInteraction`) : écrivez alors `SHARED_TAG`, pour éviter que le nom soit déclaré deux
+fois.
 
 !!! danger
 
     `INDEX` doit correspondre à la position du champ dans la liste (`0, 1, 2, ...`). Rien ne le vérifie à la
-    compilation : un mauvais indice lit/écrit silencieusement le mauvais champ à l'exécution.
+    compilation : avec un indice erroné, le code lit ou écrit silencieusement un autre champ à l'exécution.
 
 ### Tutoriel : ajouter un champ à `InnerBondInteraction`
 
-Exemple détaillé de la recette ci-dessus : ajouter `dissipated_energy` (un `double` qui cumule l'énergie dissipée par
-une liaison au cours du temps) aux liaisons internes.
+Mise en pratique de la méthode ci-dessus : on ajoute aux liaisons internes un champ `dissipated_energy` (un `double`
+qui cumule l'énergie dissipée par une liaison au cours du temps).
 
 1. **Modifier la liste des champs** dans `exaDEM/interaction/inner_bond_interaction.hpp` : ajouter une ligne avec
    `INDEX = 8` (la liste a 8 entrées, indices `0` à `7`) :
@@ -181,8 +185,8 @@ une liaison au cours du temps) aux liaisons internes.
     ```
 
 2. **Compléter la liste d'initialisation** d'`InnerBondInteraction` (même fichier) avec une valeur par défaut à la
-   position correspondante : contrairement à `Interaction`, qui initialise tout à zéro, cette structure donne à la main
-   une valeur par défaut pour chaque champ.
+   position correspondante : contrairement à `Interaction`, qui initialise tous ses champs à zéro, cette structure
+   précise explicitement une valeur par défaut pour chacun d'eux.
 
     ```cpp linenums="1"
     fm_ = {
@@ -198,10 +202,10 @@ une liaison au cours du temps) aux liaisons internes.
     };
     ```
 
-3. **Utiliser le champ.** Il est déjà disponible par `operator[](attr::dissipated_energy)` sur `InnerBondInteraction`,
-   sur `ClassifierContainer<InnerBond>` et sur sa `View`. Par exemple, dans un noyau qui suit le motif de
-   `apply_interface_fracture_criterion.hpp`, qui lit `interaction_[attr::en]` / `interaction_[attr::et]` de la même
-   façon :
+3. **Utiliser le champ.** Il est d'ores et déjà accessible par `operator[](attr::dissipated_energy)` sur
+   `InnerBondInteraction`, sur `ClassifierContainer<InnerBond>` et sur sa `View`. Par exemple, dans un noyau calqué
+   sur `apply_interface_fracture_criterion.hpp`, qui lit `interaction_[attr::en]` / `interaction_[attr::et]` de la même
+   manière :
 
     ```cpp linenums="1"
     // mise à jour par interaction, par exemple dans un noyau travaillant sur un InnerBondInteraction& I
@@ -214,21 +218,23 @@ une liaison au cours du temps) aux liaisons internes.
 
 !!! danger
 
-    Cela cassera très probablement la lecture des fichiers de reprise/dump écrits auparavant.
+    Cette modification rendra très probablement illisibles les fichiers de reprise et de dump écrits auparavant.
 
 ## Classifier, ClassifierContainer et ClassifierDispatcher
 
-`exaDEM` stocke chaque interaction (contact particule-particule, contact particule-driver ou liaison interne) comme une
-ligne d'un conteneur en structure de tableaux par type, les trois boîtes du milieu du schéma ci-dessus : un
-`ClassifierContainer<IT>` par identifiant de type d'interaction, possédé par un `Classifier`, exposé aux noyaux par
-`ClassifierContainer<IT>::View`, et aiguillé à l'exécution vers le bon `InteractionType` de compilation par
-`ClassifierDispatcher`. Ses champs sont ceux décrits dans [Interactions](#interactions).
+`exaDEM` range chaque interaction (contact particule-particule, contact particule-driver ou liaison interne) comme une
+ligne d'un conteneur en structure de tableaux propre à son type ; ce sont les trois boîtes centrales du schéma
+ci-dessus. Il existe un `ClassifierContainer<IT>` par identifiant de type d'interaction : ces conteneurs appartiennent
+à un `Classifier`, sont exposés aux noyaux par `ClassifierContainer<IT>::View`, et `ClassifierDispatcher` aiguille à
+l'exécution chaque type vers le bon `InteractionType` de compilation. Leurs champs sont ceux décrits dans
+[Interactions](#interactions).
 
 ### ClassifierContainer
 
-`ClassifierContainer<IT>` est le stockage propriétaire d'**un identifiant de type d'interaction** (par exemple
-`VertexFace`) d'une catégorie `InteractionType` (`IT`). Il est spécialisé par `InteractionType`, car chaque catégorie
-correspond à une structure d'interaction différente, donc à un ensemble de champs différent :
+`ClassifierContainer<IT>` est le conteneur propriétaire associé à **un identifiant de type d'interaction** (par
+exemple `VertexFace`) au sein d'une catégorie `InteractionType` (`IT`). Il est spécialisé pour chaque
+`InteractionType`, car chaque catégorie correspond à une structure d'interaction, et donc à un ensemble de champs,
+différents :
 
 <figure markdown="span">
   ![ClassifierContainer](../../en/images/ClassifierContainer.png){ width="700" }
@@ -248,9 +254,10 @@ correspond à une structure d'interaction différente, donc à un ensemble de ch
 
 </div>
 
-Chaque champ est accessible comme un tableau avec `container[attr::nom_du_champ]`. Pour construire un conteneur,
-`resize`/`clear` puis remplissage par `insert`/`copy` depuis un `std::vector<PlaceholderInteraction>` ; pour l'utiliser
-dans un noyau, appelez `view()` pour obtenir une `ClassifierContainer<IT>::View`.
+Chaque champ est accessible sous forme de tableau avec `container[attr::nom_du_champ]`. Pour construire un conteneur,
+on le dimensionne (`resize`/`clear`) puis on le remplit (`insert`/`copy`) à partir d'un
+`std::vector<PlaceholderInteraction>` ; pour l'utiliser dans un noyau, on appelle `view()`, qui renvoie une
+`ClassifierContainer<IT>::View`.
 
 ### Classifier
 
@@ -258,8 +265,8 @@ dans un noyau, appelez `view()` pour obtenir une `ClassifierContainer<IT>::View`
   ![Détails du classifier](../../en/images/ClassifierDetails.png){ width="600" }
 </figure>
 
-`Classifier` possède un `ClassifierContainer<IT>` par identifiant de type d'interaction, regroupés en trois
-`std::vector` par catégorie, plus un tampon pour les données temporaires de la loi de contact :
+`Classifier` possède un `ClassifierContainer<IT>` par identifiant de type d'interaction, répartis en trois
+`std::vector` selon leur catégorie, ainsi qu'un tampon pour les données temporaires de la loi de contact :
 
 - `particles_` : types 0 à 3, un par paire d'éléments de polyèdres (sommet-sommet, sommet-arête, sommet-face,
   arête-arête), `std::vector<ClassifierContainer<ParticleParticle>>` ;
@@ -269,16 +276,18 @@ dans un noyau, appelez `view()` pour obtenir une `ClassifierContainer<IT>::View`
 - `contact_state_` : tampons temporaires par type pour les grandeurs calculées par la loi de contact mais non conservées
   sur l'interaction (recouvrement `dn`, point de contact, forces normale et tangentielle).
 
-À partir d'un identifiant de type à l'exécution (0 à NTypes-1), `get_data<IT>(typeID)` / `get_info<IT>(typeID)`
-renvoient le `ClassifierContainer<IT>&` correspondant (et sa taille pour le second) ; `IT` doit être connu à la
-compilation et est en général fixé par le template appelant. `for_all_interactions(classifier, func, ...)` parcourt
-tous les identifiants de type et appelle `func` une fois par conteneur non vide.
+À partir d'un identifiant de type connu à l'exécution (de 0 à NTypes-1), `get_data<IT>(typeID)` et
+`get_info<IT>(typeID)` renvoient le `ClassifierContainer<IT>&` correspondant (le second renvoie aussi sa taille) ;
+`IT` doit, lui, être connu à la compilation, et il est généralement fixé par le template appelant.
+`for_all_interactions(classifier, func, ...)` parcourt tous les identifiants de type et appelle `func` une fois pour
+chaque conteneur non vide.
 
 ### ClassifierDispatcher
 
-Il y a un décalage à résoudre : les noyaux de calcul sont templatés sur l'`InteractionType IT` connu à la compilation
-(le compilateur doit savoir s'il génère du code pour `Interaction` ou `InnerBondInteraction`, et leurs `View`), mais à
-l'exécution le code n'a qu'un identifiant de type entier, lu dans la liste de voisins.
+Une difficulté se pose : les noyaux de calcul sont des templates paramétrés par l'`InteractionType IT`, qui doit être
+connu à la compilation (le compilateur doit savoir s'il génère du code pour `Interaction` ou pour
+`InnerBondInteraction`, et pour leurs `View`) ; or, à l'exécution, le code ne dispose que d'un identifiant de type
+entier, lu dans la liste de voisins.
 
 <figure markdown="span">
   ![ClassifierDispatcher](../../en/images/ClassifierDispatcher.png){ width="700" }
@@ -287,11 +296,11 @@ l'exécution le code n'a qu'un identifiant de type entier, lu dans la liste de v
   interaction de ce type, en parallèle : un thread OpenMP (CPU) ou CUDA (GPU) par appel.</figcaption>
 </figure>
 
-`ClassifierDispatcher` (alias `IDispatcher` pour les 3 catégories réelles) comble ce décalage : à partir de
-l'identifiant de type, il détermine à quel élément de `Types...` il appartient et appelle
-`func.template operator()<IT>(...)` avec cet `IT` de compilation, de sorte que le code dans `func` est de nouveau
-entièrement typé statiquement. Avec `IT`, il passe à `func` la `View` correspondante, trouvée par un
-`ClassifierViewAccessor` : une table de pointeurs simples, appelable sur GPU, vers 3 tableaux de `View`, un par
+`ClassifierDispatcher` (alias `IDispatcher` pour les 3 catégories réelles) résout cette difficulté : à partir de
+l'identifiant de type, il détermine l'élément de `Types...` auquel il correspond et appelle
+`func.template operator()<IT>(...)` avec cet `IT` fixé à la compilation ; le code de `func` redevient ainsi
+entièrement typé statiquement. En plus d'`IT`, il transmet à `func` la `View` correspondante, obtenue grâce à un
+`ClassifierViewAccessor` : une table de pointeurs simples, utilisable sur GPU, vers trois tableaux de `View`, un par
 catégorie.
 
 ```cpp linenums="1"

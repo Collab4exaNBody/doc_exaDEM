@@ -4,8 +4,8 @@ icon: lucide/circle
 
 # Boule / sphère
 
-Le driver boule est un objet sphérique, défini par son centre, son rayon, sa vitesse et sa vitesse angulaire. Il peut
-servir de condition aux limites (particules à l'intérieur) ou d'obstacle (particules à l'extérieur).
+Le driver boule représente un objet sphérique, défini par son centre, son rayon, sa vitesse et sa vitesse angulaire.
+Il peut servir de paroi (particules à l'intérieur) ou d'obstacle (particules à l'extérieur).
 
 <figure markdown="span">
   ![Boule](../../../en/images/ExaDEM/polyhedra_ball_end.png){ width="400" }
@@ -21,11 +21,11 @@ servir de condition aux limites (particules à l'intérieur) ou d'obstacle (part
 
 !!! note
 
-    - `ra` est l'« accélération du rayon » et `rv` la « vitesse du rayon », utilisées par la compression radiale : le
-      rayon de la boule diminue ou augmente jusqu'à atteindre la pression demandée entre la boule et les particules à
-      l'intérieur. Cela nécessite le type de mouvement `COMPRESSIVE_FORCE`.
+    - `ra` (« accélération du rayon ») et `rv` (« vitesse du rayon ») servent à la compression radiale : le rayon de la
+      boule diminue ou augmente jusqu'à ce que la pression demandée s'établisse entre la boule et les particules
+      qu'elle contient. Ce mode nécessite le type de mouvement `COMPRESSIVE_FORCE`.
     - Avec `LINEAR_MOTION`, la vitesse `vel` est calculée à partir de `motion_vector` et `const_vel`.
-    - Avec `COMPRESSIVE_FORCE`, la vitesse `vel` est mise à 0.
+    - Avec `COMPRESSIVE_FORCE`, la vitesse `vel` est fixée à 0.
 
 ### `STATIONARY`
 

@@ -6,9 +6,9 @@ icon: lucide/blocks
 
 ## Opérateurs
 
-Un **opérateur** est un petit composant C++ qui fait une seule chose : créer des particules sur un réseau, fixer leur
-rayon, calculer les forces de contact, déplacer un driver, écrire un fichier... Chaque opérateur a des **slots**
-typés : ses entrées et ses sorties.
+Un **opérateur** est un petit composant C++ qui remplit une tâche unique : créer des particules sur un réseau, fixer
+leur rayon, calculer les forces de contact, déplacer un driver, écrire un fichier... Chaque opérateur possède des
+**slots** typés, qui sont ses entrées et ses sorties.
 
 ```console
 $ exaDEM --help set_radius
@@ -36,14 +36,14 @@ Slots       :
   ...
 ```
 
-Les slots sont connectés **par leur nom** : quand `domain` produit le slot `domain` et que `lattice` remplit le slot
-`grid`, tous les opérateurs suivants qui ont une entrée `domain` ou `grid` lisent ces valeurs. On ne relie jamais les
-opérateurs à la main.
+Les slots sont reliés **par leur nom** : une fois que `domain` a produit le slot `domain` et que `lattice` a rempli le
+slot `grid`, tous les opérateurs suivants ayant une entrée `domain` ou `grid` lisent ces valeurs. Les opérateurs n'ont
+donc jamais besoin d'être connectés à la main.
 
 ## Batches
 
-Une liste YAML d'opérateurs est un **batch** : les opérateurs s'exécutent dans l'ordre. Un batch peut recevoir un nom
-et être utilisé comme un opérateur :
+Une liste YAML d'opérateurs forme un **batch**, dont les opérateurs s'exécutent dans l'ordre. Un batch peut porter un
+nom et s'utiliser ensuite comme un opérateur :
 
 ```yaml linenums="1"
 init_fields:              # un batch nommé init_fields ...
@@ -61,12 +61,12 @@ input_data:               # le hook input_data ...
   - init_fields           # ... appelle le batch init_fields
 ```
 
-Un batch peut aussi boucler (`loop: true` avec un slot `condition`) ou s'exécuter sous condition (`condition:` avec un
-slot booléen). La boucle en temps DEM `compute_loop` est un tel batch.
+Un batch peut aussi s'exécuter en boucle (`loop: true` avec un slot `condition`) ou sous condition (`condition:` avec
+un slot booléen). La boucle en temps de la simulation, `compute_loop`, est un batch de ce genre.
 
-## Donner la valeur d'un slot
+## Renseigner un slot
 
-La valeur d'un slot se donne en YAML sous le nom de l'opérateur :
+La valeur d'un slot s'écrit en YAML sous le nom de l'opérateur :
 
 ```yaml linenums="1"
 - register_cylinder:
@@ -75,14 +75,14 @@ La valeur d'un slot se donne en YAML sous le nom de l'opérateur :
    params: { motion_type: STATIONARY }
 ```
 
-Les valeurs non données gardent la valeur par défaut de l'opérateur (voir `exaDEM --help <opérateur>`). Les slots
-requis doivent être donnés, ou produits par un opérateur précédent.
+Les slots non renseignés prennent la valeur par défaut de l'opérateur (voir `exaDEM --help <opérateur>`). Les slots
+obligatoires doivent être renseignés, ou produits par un opérateur exécuté auparavant.
 
 ## Régions
 
-De nombreux opérateurs acceptent un slot `region` optionnel pour n'agir que sur les particules d'une zone de l'espace.
-Les régions sont déclarées une fois dans `particle_regions` (boîtes, quadriques, ...) et combinées avec `and`, `or`,
-`not` :
+De nombreux opérateurs acceptent un slot `region` facultatif, qui limite leur action aux particules d'une zone de
+l'espace. Les régions se déclarent une fois pour toutes dans `particle_regions` (boîtes, quadriques, ...) et se
+combinent avec `and`, `or` et `not` :
 
 ```yaml linenums="1"
 particle_regions:

@@ -4,7 +4,7 @@ icon: material/book-open-page-variant-outline
 
 # Guide utilisateur
 
-La documentation de référence pour écrire des jeux de données exaDEM.
+La documentation de référence pour écrire vos jeux de données exaDEM.
 
 <div class="grid cards" markdown>
 
@@ -18,7 +18,7 @@ La documentation de référence pour écrire des jeux de données exaDEM.
 
     ---
 
-    Intégration de Verlet vitesse des translations et des rotations.
+    Intégration en temps des translations et des rotations par le schéma de Verlet vitesse.
 
 -   [__Particules__](Particles/index.md)
 
@@ -36,7 +36,7 @@ La documentation de référence pour écrire des jeux de données exaDEM.
 
     ---
 
-    Grains constitués de fragments collés qui peuvent se rompre.
+    Grains composés de fragments collés, susceptibles de se rompre.
 
 -   [__Barostat__](Barostat/index.md)
 

@@ -11,9 +11,9 @@ icon: lucide/circle-dot
     <span style="color: var(--md-primary-fg-color);">M</span>ethod
   </div>
   <div style="margin-top: .5rem;">
-    Un code haute performance de méthode des éléments discrets pour les sphères et les sphéro-polyèdres, écrit en
-    C++ au-dessus du framework exaNBody et du runtime onika, avec un parallélisme hybride MPI + OpenMP sur CPU et une
-    accélération CUDA sur GPU.
+    Un code de calcul haute performance fondé sur la méthode des éléments discrets, pour des sphères comme pour des
+    sphéro-polyèdres. Écrit en C++ sur le framework exaNBody et le runtime onika, il combine un parallélisme hybride
+    MPI + OpenMP sur CPU et une accélération CUDA sur GPU.
   </div>
 </div>
 
@@ -30,8 +30,8 @@ icon: lucide/circle-dot
     - Sphères et sphéro-polyèdres (formes Rockable), sur CPU et GPU
     - Lois de contact de Hooke, Hertz, cohésive et DMT, paramètres multi-matériaux
     - Drivers : cylindres, parois, boules, maillages STL / shape, avec de nombreux types de mouvement
-    - Fragmentation de grains collés, cellule périodique pilotée en contrainte (barostat)
-    - Sorties ParaView, réseau de contacts, tenseur des contraintes, reprise
+    - Fragmentation de grains composés de fragments collés, cellule périodique pilotée en contrainte (barostat)
+    - Sorties ParaView, réseau de contacts, tenseur des contraintes, reprise de calcul
 
     [:octicons-arrow-right-24: Toutes les fonctionnalités](Overview/features.md)
 
@@ -39,16 +39,16 @@ icon: lucide/circle-dot
 
     ---
 
-    - [:material-code-braces: Dépôt GitHub](https://github.com/Collab4exaNBody/exaDEM) pour accéder au code et le forker.
+    - [:material-code-braces: Dépôt GitHub](https://github.com/Collab4exaNBody/exaDEM) pour consulter le code ou en créer un fork.
     - [:octicons-issue-opened-16: Ouvrir une issue](https://github.com/Collab4exaNBody/exaDEM/issues) pour signaler un bug.
-    - [:octicons-git-pull-request-16: Créer une pull request](https://github.com/Collab4exaNBody/exaDEM/pulls) pour proposer des développements.
+    - [:octicons-git-pull-request-16: Créer une pull request](https://github.com/Collab4exaNBody/exaDEM/pulls) pour proposer une contribution.
 
 -   :material-rocket-launch-outline:{ .lg .middle } __Démarrer__
 
     ---
 
     - [Compiler et installer](BuildInstall/index.md) onika, exaNBody et exaDEM (CMake ou Spack)
-    - Écrire un premier jeu de données avec le [Guide débutant](Beginner/index.md)
+    - Écrire son premier jeu de données avec le [Guide débutant](Beginner/index.md)
     - Lancer les [exemples et tutoriels](Tutorials/index.md)
 
 -   :material-scale-balance:{ .lg .middle } __Open source, Apache 2.0__

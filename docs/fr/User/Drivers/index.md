@@ -6,11 +6,11 @@ icon: material/cylinder
 
 ## Qu'est-ce qu'un driver ?
 
-Dans `exaDEM`, un **driver** est un objet de grande taille — une paroi, un cylindre, une boule, un maillage — traité
-différemment des particules. Les structures de données des particules et leur parallélisation sont optimisées pour
-des particules de tailles comparables ; les drivers demandent un traitement particulier à cause de leur taille et de
-leurs propriétés. Une simulation peut contenir un nombre quelconque de drivers, stockés dans une liste, pour définir
-des conditions aux limites et des obstacles.
+Dans `exaDEM`, un **driver** est un objet de grande taille — paroi, cylindre, boule, maillage — que le code traite
+différemment des particules. Les structures de données et la parallélisation sont en effet optimisées pour des
+particules de tailles comparables ; par leur taille et leurs propriétés, les drivers demandent un traitement à part.
+Une simulation peut compter autant de drivers que nécessaire, rangés dans une liste, pour définir des conditions aux
+limites et des obstacles.
 
 <div class="center-table" markdown>
 
@@ -26,14 +26,14 @@ des conditions aux limites et des obstacles.
 
 !!! note
 
-    Avec des lois de contact multi-matériaux, chaque driver a besoin de paramètres de contact avec les groupes de
-    particules, fixés par [`drivers_contact_params`](../ForceField/multimat.md#parametres-particule-driver). Avec des
-    lois mono-matériau, ils sont donnés par `config_driver`.
+    Avec des lois de contact multi-matériaux, chaque driver doit disposer de paramètres de contact avec les groupes de
+    particules, définis par [`drivers_contact_params`](../ForceField/multimat.md#parametres-particule-driver). Avec
+    des lois mono-matériau, ces paramètres sont donnés par `config_driver`.
 
 ## Ajouter un driver
 
-Les drivers sont enregistrés dans le batch `setup_drivers` (`nop` par défaut), chacun avec un `id`. Enregistrer un
-second driver avec un identifiant déjà utilisé écrase le premier.
+Les drivers se déclarent dans le batch `setup_drivers` (`nop` par défaut), chacun avec un identifiant `id`. Déclarer
+un driver avec un identifiant déjà utilisé remplace le précédent.
 
 ```yaml linenums="1"
 setup_drivers:
@@ -47,14 +47,14 @@ setup_drivers:
      params: { motion_type: STATIONARY }
 ```
 
-Les contacts avec les drivers sont traités comme des interactions (types 4 à 12), construites par `nbh_sphere` /
-`nbh_polyhedron` et traitées par les opérateurs de contact comme les interactions particule-particule. Un cas test est
-disponible pour chaque driver dans le répertoire `example`.
+Les contacts avec les drivers sont des interactions à part entière (types 4 à 12) : construites par `nbh_sphere` /
+`nbh_polyhedron`, elles sont traitées par les opérateurs de contact au même titre que les interactions
+particule-particule. Le répertoire `example` contient un cas test pour chaque type de driver.
 
 ## Types de mouvement
 
-Les paramètres communs des drivers (classe `Driver_params`) servent surtout au schéma d'intégration en temps pour
-savoir comment le driver se déplace. Ils sont donnés dans le slot `params`.
+Les paramètres communs à tous les drivers (classe `Driver_params`) indiquent surtout au schéma d'intégration en temps
+comment le driver doit se déplacer. Ils se renseignent dans le slot `params`.
 
 <div class="center-table" markdown>
 
@@ -80,8 +80,8 @@ savoir comment le driver se déplace. Ils sont donnés dans le slot `params`.
 
 </div>
 
-Tous les types de mouvement utilisent un schéma d'intégration de Verlet vitesse. Les positions, forces ou vitesses
-sont calculées ainsi :
+Tous les types de mouvement sont intégrés par un schéma de Verlet vitesse. Les positions, forces ou vitesses se
+calculent comme suit :
 
 === "`STATIONARY`"
 
@@ -101,7 +101,8 @@ sont calculées ainsi :
 
 === "`COMPRESSIVE_FORCE`"
 
-    Pour les boules, le rayon $R$ évolue avec sa vitesse $R_{velocity}$ et son accélération $R_{acceleration}$ :
+    Pour une boule, c'est le rayon $R$ qui évolue, avec une vitesse $R_{velocity}$ et une accélération
+    $R_{acceleration}$ :
 
     $$
     R_{acceleration} = \frac{F_{driver} - \sigma\, S - damprate\, R_{velocity}}{0.5\, m_{system}}
@@ -155,8 +156,8 @@ sont calculées ainsi :
     $$
 
     avec $B_0$ la position initiale, $B_t$ la position courante à $T = t -$ `motion_start_threshold`, $D$ la direction
-    du balancement, $A$ l'amplitude, $\omega$ la fréquence, $Anchor$ le point d'ancrage (invariant, toujours sur la
-    surface) et $N$ la normale de la surface, ou la nouvelle direction de l'objet.
+    du balancement, $A$ l'amplitude, $\omega$ la fréquence, $Anchor$ le point d'ancrage (fixe, toujours situé sur la
+    surface) et $N$ la normale de la surface, c'est-à-dire la nouvelle orientation de l'objet.
 
 === "`EXPRESSION`"
 
@@ -164,7 +165,7 @@ sont calculées ainsi :
     V = Formula(t), \qquad V_{rot} = Formula(t)
     $$
 
-    avec $V$ la vitesse et $V_{rot}$ la vitesse angulaire du driver. Les formules sont données dans l'entrée `expr`
+    avec $V$ la vitesse et $V_{rot}$ la vitesse angulaire du driver. Les expressions sont données dans l'entrée `expr`
     (`Driver_expr`) du slot `params`.
 
 Mots-clés du slot `params` :

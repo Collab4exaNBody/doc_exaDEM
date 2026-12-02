@@ -4,22 +4,23 @@ icon: lucide/table-properties
 
 # Champs des particules
 
-Cette page présente les opérateurs de champs d'`exaDEM` : l'opérateur unifié `set_fields` (sphères et polyèdres), les
-opérateurs pour tous les types de particules, et les opérateurs propres aux polyèdres.
+Cette page présente les opérateurs qui initialisent ou modifient les champs des particules : l'opérateur unifié
+`set_fields` (sphères et polyèdres), les opérateurs valables pour tous les types de particules, et ceux propres aux
+polyèdres.
 
 ## `set_fields`
 
 !!! warning "Attention"
 
-    `set_fields` accepte de nombreuses combinaisons de paramètres, et toutes n'ont pas été testées. Si une combinaison
-    donne un résultat inattendu, merci de le signaler.
+    `set_fields` accepte de nombreuses combinaisons de paramètres, qui n'ont pas toutes été testées. Si l'une d'elles
+    donne un résultat inattendu, merci de nous le signaler.
 
 | Paramètre | Type | Description |
 | :--- | :--- | :--- |
 | `polyhedra` | `bool` | *requis* : `true` pour des polyèdres, `false` pour des sphères |
 | `type` | `vector<string>` | *requis* : noms des types de particules |
 | `density` | `vector<double>` | densités, 1 par défaut |
-| `radius` | `vector<double>` | rayons, 0.5 par défaut pour les sphères ; ne pas le donner pour les polyèdres |
+| `radius` | `vector<double>` | rayons, 0.5 par défaut pour les sphères ; à ne pas renseigner pour les polyèdres |
 | `velocity` | `vector<Vec3d>` | vitesses, `[0,0,0]` par défaut |
 | `sigma_velocity` | `vector<double>` | écart-type d'une perturbation normale de la vitesse, aucune par défaut |
 | `angular_velocity` | `vector<Vec3d>` | vitesses angulaires, `[0,0,0]` par défaut |
@@ -28,21 +29,22 @@ opérateurs pour tous les types de particules, et les opérateurs propres aux po
 | `random_quaternion` | `vector<bool>` | orientations aléatoires, `false` par défaut |
 | `group` | `vector<uint32_t>` | groupe de chaque type (même ordre que `type`), 0 par défaut |
 
-Tous les vecteurs suivent l'ordre de `type`. Les valeurs aléatoires sont générées à partir de l'identifiant de la
-particule : elles ne dépendent ni du nombre de processus MPI ni de l'ordre des types.
+Tous les vecteurs suivent l'ordre de `type`. Les valeurs aléatoires sont tirées à partir de l'identifiant de chaque
+particule : elles ne dépendent donc ni du nombre de processus MPI ni de l'ordre des types.
 
 !!! note
 
-    Pour les sphères, appelez d'abord l'opérateur `particle_type` pour créer la table des noms de types utilisée par
-    `set_fields`.
+    Pour les sphères, appelez au préalable l'opérateur `particle_type`, qui crée la table des noms de types utilisée
+    par `set_fields`.
 
 !!! info "`group` (depuis exaDEM 1.2.3)"
 
-    Le champ `group` choisit le jeu de paramètres de contact des opérateurs multi-matériaux
-    (`multimat_contact_params`, `drivers_contact_params`, `inner_bond_params`). Avant la 1.2.3, c'était le `type` de la
-    particule qui était utilisé. Avec les groupes, plusieurs types peuvent partager les mêmes paramètres de contact, ce
-    qui découple la forme (`type`) de la loi de contact (`group`). Voir [Multi-matériaux](../ForceField/multimat.md).
-    Les groupes peuvent être (ré)affectés ensuite avec [`set_group`](#set_group).
+    Le champ `group` détermine le jeu de paramètres de contact utilisé par les opérateurs multi-matériaux
+    (`multimat_contact_params`, `drivers_contact_params`, `inner_bond_params`). Avant la 1.2.3, c'était directement le
+    `type` de la particule qui jouait ce rôle. Grâce aux groupes, plusieurs types peuvent partager les mêmes paramètres
+    de contact : la forme (`type`) est ainsi découplée de la loi de contact (`group`). Voir
+    [Multi-matériaux](../ForceField/multimat.md). Les groupes peuvent être (ré)affectés par la suite avec
+    [`set_group`](#set_group).
 
 === "Sphères"
 
@@ -89,7 +91,7 @@ L'ancienne implémentation reste disponible sous le nom `set_fields_deprecated`.
 
 ## Opérateurs pour toutes les particules
 
-Ces opérateurs modifient des champs, surtout à l'initialisation.
+Ces opérateurs modifient des champs, le plus souvent lors de l'initialisation.
 
 | Opérateur | Paramètres | Description |
 | :--- | :--- | :--- |
@@ -108,8 +110,8 @@ Ces opérateurs modifient des champs, surtout à l'initialisation.
 
 !!! note
 
-    Le slot `region` restreint `set_homothety`, `set_type`, `set_quaternion`, `set_rand_velocity`,
-    `set_material_properties`, `set_radius` et `update_inertia` à une zone de l'espace.
+    Pour `set_homothety`, `set_type`, `set_quaternion`, `set_rand_velocity`, `set_material_properties`,
+    `set_radius` et `update_inertia`, le slot `region` limite l'action de l'opérateur à une zone de l'espace.
 
 ```yaml linenums="1"
 - set_radius:
@@ -125,8 +127,8 @@ Ces opérateurs modifient des champs, surtout à l'initialisation.
 
 ### `set_group`
 
-`set_group` (depuis exaDEM 1.2.3) affecte le champ `group` de chaque particule selon son type, par exemple pour
-redéfinir les groupes après `set_fields` sans redéfinir les autres champs.
+`set_group` (depuis exaDEM 1.2.3) affecte le champ `group` de chaque particule en fonction de son type. Il permet par
+exemple de redéfinir les groupes après `set_fields` sans toucher aux autres champs.
 
 | Paramètre | Type | Description |
 | :--- | :--- | :--- |
@@ -146,11 +148,11 @@ init_spheres:
      group: [       0,       1,       0 ]
 ```
 
-Voir [Ajouter son propre opérateur de champ](../../Developer/mutator_field.md) pour écrire un nouvel opérateur de champ.
+Pour écrire un nouvel opérateur de champ, voir [Ajouter son propre opérateur de champ](../../Developer/mutator_field.md).
 
 ## Opérateurs pour les polyèdres
 
-Ces opérateurs utilisent les données des [formes](polyhedra.md#forme).
+Ces opérateurs s'appuient sur les données des [formes](polyhedra.md#forme).
 
 | Opérateur | Paramètres | Description |
 | :--- | :--- | :--- |

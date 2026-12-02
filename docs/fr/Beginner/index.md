@@ -4,11 +4,12 @@ icon: material/school-outline
 
 # Guide débutant
 
-Vous découvrez `exaDEM` ? Ce guide va des concepts de base jusqu'à un jeu de données complet et exécutable.
+Vous découvrez `exaDEM` ? Ce guide vous mène des notions de base jusqu'à un jeu de données complet, prêt à être
+exécuté.
 
-- [**Premiers pas**](GettingStarted/index.md) — une simulation est un graphe d'opérateurs, les fichiers de
-  configuration se combinent, et ils s'écrivent dans une syntaxe `YAML`
-- [**Kit de démarrage**](StarterPack/index.md) — la construction pas à pas d'une simulation DEM minimale : paramètres
-  globaux, domaine, particules, drivers, champ de forces et sorties
+- [**Premiers pas**](GettingStarted/index.md) — comment une simulation se décrit comme un graphe d'opérateurs,
+  comment se combinent les fichiers de configuration, et la syntaxe `YAML` dans laquelle ils sont écrits
+- [**Kit de démarrage**](StarterPack/index.md) — la construction, étape par étape, d'une simulation DEM minimale :
+  paramètres globaux, domaine, particules, drivers, champ de forces et sorties
 
-Pour la documentation de référence complète, voir l'onglet **Guide utilisateur**.
+La documentation de référence complète se trouve dans l'onglet **Guide utilisateur**.

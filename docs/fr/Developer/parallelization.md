@@ -6,16 +6,16 @@ icon: material/lan
 
 `exaDEM` combine trois niveaux de parallélisme, hérités d'exaNBody et d'onika :
 
-- **MPI** : le domaine est découpé en sous-domaines (décomposition RCB) avec des couches fantômes ; les particules et
-  leurs interactions persistantes migrent entre processus, et la charge est rééquilibrée tous les
+- **MPI** : le domaine est découpé en sous-domaines (décomposition RCB) entourés de couches fantômes ; les particules
+  et leurs interactions persistantes migrent d'un processus à l'autre, et la charge est rééquilibrée tous les
   `simulation_load_balance_frequency` pas ;
 - **OpenMP** : les cellules et les interactions sont traitées par des threads ;
-- **GPU** : les mêmes opérateurs s'exécutent comme noyaux CUDA ; les interactions sont triées par type dans le
-  [classifier](classifier.md) pour que chaque lancement de noyau ne traite qu'un type.
+- **GPU** : les mêmes opérateurs s'exécutent sous forme de noyaux CUDA ; les interactions sont triées par type dans
+  le [classifier](classifier.md), de sorte que chaque lancement de noyau ne traite qu'un seul type.
 
 ## Modèle de coût
 
-Le poids de chaque cellule utilisé par l'équilibrage de charge RCB vaut :
+L'équilibrage de charge RCB attribue à chaque cellule le poids suivant :
 
 $$
 W_i = 1 + 3\,P_i + \sum_{j \in \{0, \dots, N_i\}} F(I_i[j].type)
@@ -44,7 +44,7 @@ d'interactions, et $F$ le coût de chaque type d'interaction :
 
 </div>
 
-Le modèle de coût est l'opérateur `dem_cost_model`, branché dans `cost_model` par `config_spheres.msp` et
-`config_polyhedra.msp`.
+Ce modèle de coût est implémenté par l'opérateur `dem_cost_model`, que `config_spheres.msp` et
+`config_polyhedra.msp` branchent dans `cost_model`.
 
-Des mesures de performance sont données dans [Performances](../Performance/index.md).
+Des mesures de performance sont présentées dans [Performances](../Performance/index.md).

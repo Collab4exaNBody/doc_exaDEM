@@ -6,22 +6,22 @@ icon: material/content-save-outline
 
 ## Écrire des points de reprise
 
-`write_dump_particle_interaction` écrit un fichier `.dump` (MPI-IO) contenant toutes les données des particules et les
-interactions nécessaires pour reprendre la simulation.
+`write_dump_particle_interaction` écrit un fichier `.dump` (MPI-IO) qui contient toutes les données des particules,
+ainsi que les interactions, nécessaires à la reprise de la simulation.
 
 | Paramètre | Description |
 | :--- | :--- |
 | `compression_level` | niveau de compression zlib |
 | `filename` | fichier de sortie |
 
-Par défaut, un point de reprise est écrit tous les `simulation_dump_frequency` pas (bloc `global`) par le batch
-`dump_data_particles`, dans `<dir_name>/CheckpointFiles/exadem_%010d.dump`, avec les drivers (`dump_drivers`) et, pour
-les polyèdres, les formes (`RestartShapeFile.shp`).
+Par défaut, le batch `dump_data_particles` écrit un point de reprise tous les `simulation_dump_frequency` pas (bloc
+`global`) dans `<dir_name>/CheckpointFiles/exadem_%010d.dump`, accompagné des drivers (`dump_drivers`) et, pour les
+polyèdres, des formes (`RestartShapeFile.shp`).
 
 ## Lire des points de reprise
 
-`read_dump_particle_interaction` lit un fichier `.dump` écrit par `write_dump_particle_interaction`, y compris les
-interactions (frottement et moment des contacts actifs).
+`read_dump_particle_interaction` lit un fichier `.dump` produit par `write_dump_particle_interaction`, interactions
+comprises (frottement et moment des contacts actifs).
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -39,8 +39,8 @@ interactions (frottement et moment des contacts actifs).
     filename: last.dump
 ```
 
-Avec des polyèdres, lisez d'abord les formes (`read_shape_file`), puis appelez `radius_from_shape` après le dump, sinon
-les interactions ne sont pas définies :
+Pour des polyèdres, lisez d'abord les formes (`read_shape_file`), puis appelez `radius_from_shape` après la lecture du
+dump ; sans cela, les interactions ne sont pas définies :
 
 ```yaml linenums="1"
 input_data:
@@ -53,11 +53,11 @@ input_data:
 
 ## `restart`
 
-`restart` trouve et lit en un seul opérateur tout ce qu'il faut pour reprendre une simulation : le dernier point de
-reprise `exadem_*.dump` (ou un point donné) dans `<dir_name>/CheckpointFiles/`, le fichier de formes correspondant
-(`RestartShapeFile.shp` par défaut) si la simulation utilise des polyèdres, et le fichier des drivers correspondant
-(`drivers_<iteration>.msp`, écrit par `dump_drivers`) s'il y a des drivers. Il remplace l'enchaînement manuel de
-`read_dump_particle_interaction`, d'un lecteur de formes et d'une restauration des drivers.
+`restart` retrouve et lit, en un seul opérateur, tout ce qui est nécessaire à la reprise d'une simulation : le dernier
+point de reprise `exadem_*.dump` (ou celui demandé) dans `<dir_name>/CheckpointFiles/`, le fichier de formes
+correspondant (`RestartShapeFile.shp` par défaut) si la simulation comporte des polyèdres, et le fichier des drivers
+correspondant (`drivers_<iteration>.msp`, écrit par `dump_drivers`) si elle comporte des drivers. Il évite d'enchaîner
+à la main `read_dump_particle_interaction`, un lecteur de formes et la restauration des drivers.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -66,8 +66,8 @@ reprise `exadem_*.dump` (ou un point donné) dans `<dir_name>/CheckpointFiles/`,
 | `shape_filename` | remplace `<dir_name>/CheckpointFiles/RestartShapeFile.shp` (optionnel) |
 | `drivers_filename` | remplace `<dir_name>/CheckpointFiles/drivers_<iteration>.msp` (optionnel) |
 
-Pour les sphères il n'y a pas de fichier de formes, et toutes les simulations n'ont pas de drivers : un fichier absent
-(non donné et introuvable à son chemin par défaut) est simplement ignoré, sans erreur.
+Les simulations de sphères n'ont pas de fichier de formes, et toutes les simulations ne comportent pas de drivers :
+un fichier absent (non précisé et introuvable à son emplacement par défaut) est donc simplement ignoré, sans erreur.
 
 ```yaml linenums="1"
 input_data:
@@ -82,14 +82,14 @@ input_data:
 
 !!! note
 
-    `domain:` doit toujours être défini dans le fichier `.msp` (taille de grille, périodicité, ...) : seul l'état des
-    particules, des formes et des drivers vient du point de reprise.
+    Le bloc `domain:` doit toujours être défini dans le fichier `.msp` (taille de la grille, périodicité, ...) : seul
+    l'état des particules, des formes et des drivers provient du point de reprise.
 
 ## Script de jeu de données de reprise
 
-`scripts/tools/restart_template.py` adapte un fichier `.msp` de lancement existant pour une reprise, pour ne pas avoir
-à modifier `input_data:` et `setup_drivers:` à la main. Il écrit un nouveau fichier `<nom>_restart.msp` à côté du
-fichier d'entrée :
+`scripts/tools/restart_template.py` transforme un fichier `.msp` de lancement existant en jeu de données de reprise,
+ce qui évite de modifier `input_data:` et `setup_drivers:` à la main. Il écrit un nouveau fichier `<nom>_restart.msp`
+à côté du fichier d'origine :
 
 ```bash
 python3 scripts/tools/restart_template.py path/to/my_simulation.msp
@@ -98,8 +98,8 @@ python3 scripts/tools/restart_template.py path/to/my_simulation.msp
 
 !!! warning "Comment il réécrit `input_data:`"
 
-    Le `input_data:` du fichier généré n'est **pas** une copie de l'original. Toutes les entrées sont supprimées et
-    remplacées par un unique `- restart`, **sauf** les entrées dont le nom se termine par `_params`
+    Le bloc `input_data:` du fichier généré n'est **pas** une copie de l'original. Toutes ses entrées sont remplacées
+    par un unique `- restart`, **à l'exception** de celles dont le nom se termine par `_params`
     (`multimat_contact_params:`, `drivers_contact_params:`, `inner_bond_params:`, ...), conservées dans leur ordre
     d'origine juste après `- restart` :
 
@@ -118,32 +118,35 @@ python3 scripts/tools/restart_template.py path/to/my_simulation.msp
       - multimat_contact_params: { group1: [0], group2: [0], kn: [5000], kt: [4000], kr: [0.0], mu: [0.1], damprate: [0.999] }
     ```
 
-    Si le `input_data:` d'origine utilise un autre opérateur pour (re)construire l'état de la simulation — par exemple
-    un opérateur de champ personnalisé qui n'est pas une entrée `*_params` — il est **supprimé sans avertissement** et
-    doit être rajouté à la main.
+    Si le `input_data:` d'origine fait appel à un autre opérateur pour (re)construire l'état de la simulation — par
+    exemple un opérateur de champ personnalisé dont le nom ne se termine pas par `_params` —, celui-ci est **supprimé
+    sans avertissement** et doit être rajouté à la main.
 
-    `setup_drivers:` est supprimé entièrement (les drivers sont restaurés par `restart` depuis le fichier de
-    `dump_drivers`), et `apply_particle_sticking` est forcé à `false` dans `global:` (les liaisons restaurées indiquent
-    déjà quelles particules sont collées ; les recalculer à partir des positions évoluées serait faux). Tous les autres
-    blocs (`domain:`, `compute_force:`, `includes:`, ...) sont conservés tels quels, et les lignes de commentaire sont
-    supprimées.
+    Le bloc `setup_drivers:` est entièrement supprimé (`restart` restaure les drivers à partir du fichier écrit par
+    `dump_drivers`), et `apply_particle_sticking` est forcé à `false` dans `global:` : les liaisons restaurées indiquent
+    déjà quelles particules sont collées, et les recalculer à partir des positions actuelles serait erroné. Tous les
+    autres blocs (`domain:`, `compute_force:`, `includes:`, ...) sont repris à l'identique, et les commentaires sont
+    supprimés.
 
 ## Format des drivers
 
-L'état des drivers (position, vitesse, paramètres de mouvement, ...) est sauvegardé séparément des particules, dans son
-propre fichier `.msp`. Il est écrit et relu automatiquement : `simulation_dump_frequency` déclenche `dump_drivers`, et
-`restart` relit son fichier avec `read_drivers`. En général, on n'appelle pas ces opérateurs directement.
+L'état des drivers (position, vitesse, paramètres de mouvement, ...) est sauvegardé à part des particules, dans un
+fichier `.msp` dédié. L'écriture et la relecture sont automatiques : `simulation_dump_frequency` déclenche
+`dump_drivers`, et `restart` relit le fichier au moyen de `read_drivers`. Il est donc rarement nécessaire d'appeler ces
+opérateurs directement.
 
 !!! note
 
-    La chaîne par défaut écrit aussi un ancien format, `driver_%010d.msp` (opérateur `write_op_drivers`), pour une
-    reprise manuelle sans l'opérateur `restart`, voir [Entrées / sorties des drivers](../Drivers/io.md).
+    La chaîne de traitement par défaut écrit aussi un fichier à l'ancien format, `driver_%010d.msp` (opérateur
+    `write_op_drivers`), destiné à une reprise manuelle sans l'opérateur `restart` ; voir
+    [Entrées / sorties des drivers](../Drivers/io.md).
 
 ### `dump_drivers`
 
-Écrit les drivers dans `<dir_name>/CheckpointFiles/drivers_%010d.msp`, sous forme d'une liste `drivers:` (une entrée
-par driver : type, id, état, paramètres, et filename/minkowski pour les drivers RShape) relue par `read_drivers`. Il
-fait partie du batch par défaut `dump_data_particles`, avec `write_dump_particle_interaction` et `write_op_drivers`.
+Écrit les drivers dans `<dir_name>/CheckpointFiles/drivers_%010d.msp`, sous la forme d'une liste `drivers:` (une
+entrée par driver : type, identifiant, état, paramètres, ainsi que filename/minkowski pour les drivers RShape) que
+`read_drivers` sait relire. Il fait partie du batch par défaut `dump_data_particles`, aux côtés de
+`write_dump_particle_interaction` et de `write_op_drivers`.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -162,9 +165,9 @@ drivers:
 
 ### `read_drivers`
 
-Lit un fichier de drivers écrit par `dump_drivers` et enregistre chaque driver, sans opérateurs
-`setup_drivers:` / `register_*:` ni `includes:`. `restart` l'appelle automatiquement : ne l'utilisez directement que
-pour restaurer des drivers en dehors de `restart`.
+Lit un fichier de drivers écrit par `dump_drivers` et déclare chacun des drivers qu'il contient, sans passer par
+`setup_drivers:` / `register_*:` ni par `includes:`. `restart` l'appelle automatiquement : ne l'utilisez directement
+que pour restaurer des drivers sans passer par `restart`.
 
 | Paramètre | Description |
 | :--- | :--- |

@@ -11,8 +11,8 @@ icon: material/chart-scatter-plot
 - [**Tenseur des contraintes**](stress_tensor.md) — tenseur des contraintes moyen du système
 - [**Compteurs et barycentres**](counters.md) — particules par type dans une région
 
-La plupart des analyses s'exécutent dans le batch `analyses`, tous les `simulation_analyses_frequency` pas, et écrivent
-dans `<dir_name>/ExaDEMAnalyses/` :
+La plupart des analyses s'exécutent dans le batch `analyses`, tous les `simulation_analyses_frequency` pas, et
+écrivent leurs résultats dans `<dir_name>/ExaDEMAnalyses/` :
 
 ```yaml linenums="1"
 global:

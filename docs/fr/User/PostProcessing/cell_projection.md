@@ -4,8 +4,8 @@ icon: material/grid
 
 # Projection sur une grille cartésienne
 
-`quantities_cell_projection` projette la somme d'un ou plusieurs champs sur une grille cartésienne qui correspond aux
-cellules de la grille DEM. La grille peut ensuite être écrite pour ParaView avec `write_grid_vtklegacy`.
+`quantities_cell_projection` projette la somme d'un ou de plusieurs champs sur une grille cartésienne calquée sur les
+cellules de la grille DEM. Cette grille peut ensuite être écrite au format ParaView avec `write_grid_vtklegacy`.
 
 | Paramètre | Type | Défaut | Description |
 | :--- | :---: | :---: | :--- |
@@ -13,7 +13,7 @@ cellules de la grille DEM. La grille peut ensuite être écrite pour ParaView av
 | `grid_subdiv` | `double` | `1` | nombre de subdivisions de chaque cellule (1 : pas de subdivision) |
 | `splat_size` | `int ≥ 1` | `1.0` | facteur de lissage qui règle l'influence spatiale de chaque valeur projetée |
 
-Le plus simple est de fixer `simulation_analyses_frequency` et d'ajouter l'opérateur au batch `analyses` (voir
+Le plus simple consiste à définir `simulation_analyses_frequency` et à ajouter l'opérateur au batch `analyses` (voir
 `example/polyhedra/analyses/particle_cell_projection.msp`) :
 
 ```yaml linenums="1"
@@ -55,8 +55,8 @@ analyses:
 
 !!! note
 
-    Ces blocs écrivent aussi `count`, pour calculer des moyennes des grandeurs projetées. Ils n'utilisent pas la
-    subdivision de la grille.
+    Ces blocs écrivent également `count`, qui permet de calculer la moyenne des grandeurs projetées. Ils n'utilisent
+    pas la subdivision de la grille.
 
 Exemple complet : `example/polyhedra/analyses/particle_cell_projection_count_vnorm_v_stress.msp` :
 

@@ -4,7 +4,7 @@ icon: lucide/sliders-horizontal
 
 # Contrôle global
 
-L'opérateur `global` crée les slots partagés par toute la simulation. Ses valeurs par défaut sont définies dans
+L'opérateur `global` crée les slots communs à toute la simulation. Ses valeurs par défaut se trouvent dans
 `data/config/config_globals.msp` :
 
 ```yaml linenums="1"
@@ -44,7 +44,7 @@ global:
     | `enable_load_balance`, `enable_domain_extension` | active l'équilibrage de charge et l'extension d'un domaine extensible | `bool` | `true` |
     | `timestep`, `physical_time` | pas et temps courants, fixés par la boucle (ou par une reprise) | | `0` |
 
-Un jeu de données ne surcharge que ce dont il a besoin :
+Un jeu de données ne redéfinit que ce dont il a besoin :
 
 ```yaml linenums="1"
 global:
@@ -60,9 +60,9 @@ global:
 !!! note "Pas de temps"
 
     Après le premier calcul des forces, `check_dt_critical` compare `dt` au pas de temps critique de la loi de contact
-    et affiche par exemple `The time step is correctly defined, dt_critical: 0.001017`.
+    et affiche un message tel que `The time step is correctly defined, dt_critical: 0.001017`.
 
 !!! tip "Rayon de Verlet"
 
-    Un `rcut_inc` plus grand espace les reconstructions des listes de voisins, mais allonge les listes à traiter à
-    chaque pas. Le bon compromis dépend des vitesses des particules.
+    Augmenter `rcut_inc` espace les reconstructions des listes de voisins, mais allonge les listes à parcourir à chaque
+    pas. Le meilleur compromis dépend de la vitesse des particules.

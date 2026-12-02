@@ -4,7 +4,7 @@ icon: lucide/circle-dot
 
 # Particules
 
-Les particules sont créées et initialisées dans le batch `input_data`. Le jeu de données du tambour tournant :
+Les particules sont créées et initialisées dans le batch `input_data`. Pour le tambour tournant :
 
 ```yaml linenums="1"
 particle_regions:
@@ -34,19 +34,19 @@ input_data:
      sigma_velocity: [     0.1 ]
 ```
 
-- `init_rcb_grid` construit la décomposition de domaine MPI : il doit précéder tout opérateur de création de
-  particules.
-- `particle_type` déclare les noms de types utilisés par les opérateurs suivants (sphères uniquement : avec des
+- `init_rcb_grid` construit la décomposition de domaine MPI ; il doit être appelé avant tout opérateur de création
+  de particules.
+- `particle_type` déclare les noms des types utilisés par les opérateurs suivants (sphères uniquement ; pour des
   polyèdres, les types sont les formes lues par `read_shape_file`).
-- `lattice` remplit une région de particules (structures `SC`, `BCC`, `FCC`, ...).
-- `set_fields` fixe les champs de chaque type : rayon, densité (la masse en est déduite), vitesse avec une
-  perturbation aléatoire optionnelle, orientation, et le `group` qui choisit les paramètres de contact.
+- `lattice` remplit une région de particules disposées sur un réseau (`SC`, `BCC`, `FCC`, ...).
+- `set_fields` initialise les champs de chaque type : rayon, densité (dont est déduite la masse), vitesse avec une
+  éventuelle perturbation aléatoire, orientation, ainsi que le `group`, qui détermine les paramètres de contact.
 
-Voir [Champs des particules](../../User/Particles/fields.md) pour tous les opérateurs de champs, et
-[Particules](../../User/Particles/index.md) pour les polyèdres.
+L'ensemble des opérateurs de champs est décrit dans [Champs des particules](../../User/Particles/fields.md), et le cas
+des polyèdres dans [Particules](../../User/Particles/index.md).
 
 !!! tip "Autres façons de créer des particules"
 
-    Les particules peuvent aussi être lues dans un fichier ([XYZ](../../User/IO/xyz.md),
+    Les particules peuvent aussi être lues depuis un fichier ([XYZ](../../User/IO/xyz.md),
     [Rockable](../../User/IO/rockable.md), [point de reprise](../../User/IO/checkpoint_restart.md)) ou générées avec
     l'algorithme RSA ([Paquets externes](../../User/External/index.md)).

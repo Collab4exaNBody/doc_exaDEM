@@ -4,9 +4,9 @@ icon: material/baby-carriage
 
 # Tutoriels et exemples
 
-Les exemples sont les jeux de données du répertoire `example` du dépôt exaDEM. Beaucoup ont une version minimale
-(`*_mini.msp`, `*_minimal.msp`), surtout utilisée pour les tests (`ctest`), car les exemples complets peuvent être
-longs.
+Les exemples correspondent aux jeux de données du répertoire `example` du dépôt exaDEM. Comme les exemples complets
+peuvent être longs, beaucoup existent aussi en version minimale (`*_mini.msp`, `*_minimal.msp`), utilisée
+principalement par les tests (`ctest`).
 
 ## Lancer un exemple
 
@@ -17,8 +17,8 @@ Depuis le répertoire de compilation :
 ./exaDEM ../exaDEM/example/spheres/rigid-surface/rigid_surface.msp --set-global-simulation_end_iteration 100   # quelques pas
 ```
 
-Les sorties sont écrites sous le répertoire courant, dans le répertoire fixé par `io_config` (`dir_name`) dans chaque
-jeu de données, ou `ExaDEMOutputDir` par défaut.
+Les sorties sont écrites sous le répertoire courant, dans le dossier indiqué par `io_config` (`dir_name`) dans chaque
+jeu de données, ou à défaut dans `ExaDEMOutputDir`.
 
 ## Visualisation dans ParaView
 
@@ -27,8 +27,8 @@ jeu de données, ou `ExaDEMOutputDir` par défaut.
   Radius » à 1.
 - Polyèdres : voir [ParaView pour les polyèdres](../User/PostProcessing/paraview.md#polyedres),
   [OBB](../User/PostProcessing/paraview.md#obb) et le [réseau de contacts](../User/PostProcessing/contact_network.md).
-- Drivers : seuls les maillages ont des sorties ParaView ; pour les cylindres, surfaces et boules, utilisez « Sources »
-  → « Geometric Shapes » → « Cylinder » / « Plane » / « Sphere ».
+- Drivers : seuls les maillages disposent de sorties ParaView ; pour les cylindres, surfaces et boules, passez par
+  « Sources » → « Geometric Shapes » → « Cylinder » / « Plane » / « Sphere ».
 
 ## Contenu
 

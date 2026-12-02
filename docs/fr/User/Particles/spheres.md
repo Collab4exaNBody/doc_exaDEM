@@ -4,15 +4,15 @@ icon: lucide/circle
 
 # Sphères
 
-Cette page décrit les informations utilisées pour construire des simulations avec des particules sphériques. La classe
-`exaDEM::Interaction` et les formes sont décrites sur la page [Polyèdres](polyhedra.md).
+Cette page rassemble les informations nécessaires pour simuler des particules sphériques. La classe
+`exaDEM::Interaction` et les formes sont présentées plus en détail sur la page [Polyèdres](polyhedra.md).
 
 ## Interactions
 
 La classe `exaDEM::Interaction` modélise les interactions entre sphères, et entre sphères et
-[drivers](../Drivers/index.md). Elle identifie les deux éléments dans la grille de données et le type d'interaction
-entre eux. Par cohérence, sphères et polyèdres utilisent la même structure d'interaction, et le champ `type` a les mêmes
-valeurs.
+[drivers](../Drivers/index.md). Elle repère les deux éléments dans la grille de données et précise la nature de leur
+interaction. Par souci de cohérence, sphères et polyèdres partagent la même structure d'interaction, et le champ `type`
+y prend les mêmes valeurs.
 
 **Attributs**
 
@@ -25,8 +25,9 @@ valeurs.
 
 !!! note
 
-    Quand l'interaction concerne une sphère et un driver, la particule $j$ localise le driver : $cell_j$ est l'indice
-    du driver. Si le driver a une forme (`RShapeDriver`), $sub_j$ stocke l'indice du sommet, de l'arête ou de la face.
+    Lorsque l'interaction concerne une sphère et un driver, la particule $j$ sert à repérer le driver : $cell_j$
+    contient alors l'indice du driver. Si ce driver possède une forme (`RShapeDriver`), $sub_j$ contient en outre
+    l'indice du sommet, de l'arête ou de la face concerné.
 
 <div class="center-table" markdown>
 
@@ -42,15 +43,15 @@ valeurs.
 
 </div>
 
-Les interactions sont le niveau de granularité de la parallélisation intra-nœud, sur `CPU` et `GPU`. Elles sont
-construites par `nbh_sphere` et traitées par les opérateurs `contact_[*]_sphere_[*]`.
+Les interactions constituent l'unité de travail de la parallélisation au sein d'un nœud, sur `CPU` comme sur `GPU`.
+Elles sont construites par `nbh_sphere` puis traitées par les opérateurs `contact_[*]_sphere_[*]`.
 
 ## `randomize_radius`
 
-Modifie aléatoirement le rayon des sphères et met à jour leurs propriétés physiques. Pour chaque particule, un nouveau
-rayon est tiré selon une loi gaussienne centrée sur le rayon courant, dont la largeur est fixée par
-`relative_deviation` ; la variation est bornée pour éviter des valeurs irréalistes. La masse et l'inertie sont ensuite
-mises à jour à densité constante.
+Modifie aléatoirement le rayon des sphères et met à jour leurs propriétés physiques en conséquence. Pour chaque
+particule, un nouveau rayon est tiré selon une loi gaussienne centrée sur le rayon actuel, dont la largeur est fixée
+par `relative_deviation` ; la variation est bornée afin d'éviter des valeurs irréalistes. La masse et l'inertie sont
+ensuite recalculées à densité constante.
 
 | Paramètre | Type | Défaut | Description |
 | :--- | :---: | :---: | :--- |

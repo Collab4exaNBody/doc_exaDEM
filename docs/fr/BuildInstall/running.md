@@ -6,8 +6,9 @@ icon: material/run-fast
 
 ## Ligne de commande
 
-Une simulation `exaDEM` est décrite par un fichier d'entrée au format `YAML` (`.msp`), voir le
-[Guide débutant](../Beginner/index.md) et le dossier `example` du dépôt. Depuis le répertoire de compilation :
+Une simulation `exaDEM` est décrite par un fichier d'entrée au format `YAML` (`.msp`) : voir le
+[Guide débutant](../Beginner/index.md) et le dossier `example` du dépôt. Pour la lancer depuis le répertoire de
+compilation :
 
 ```bash linenums="1"
 source bin/setup-env.sh
@@ -19,7 +20,7 @@ mpirun -n $N_MPI ./exaDEM test-case.msp
 
 ## Options de la ligne de commande
 
-Les options se placent après le fichier d'entrée :
+Les options s'ajoutent après le nom du fichier d'entrée :
 
 ```bash linenums="1"
 ./exaDEM my_deck.msp --omp_num_threads 4                                # nombre de threads OpenMP
@@ -29,8 +30,8 @@ Les options se placent après le fichier d'entrée :
 ./exaDEM --help set_radius                                              # description et slots d'un opérateur
 ```
 
-`--set-global-<clé> <valeur>` surcharge une valeur du bloc `global` du jeu de données, pratique pour lancer quelques
-pas d'un exemple.
+`--set-global-<clé> <valeur>` remplace une valeur du bloc `global` du jeu de données ; c'est pratique pour ne lancer
+que quelques pas d'un exemple.
 
 Avec Spack :
 
@@ -41,14 +42,14 @@ exaDEM your_input_file.msp
 
 ## Alias
 
-Pour appeler `exaDEM` depuis n'importe où, ajoutez un alias à votre `~/.bashrc` (remplacez `YOURDIR` par votre
-répertoire de compilation) :
+Pour pouvoir appeler `exaDEM` depuis n'importe quel répertoire, ajoutez un alias dans votre `~/.bashrc` (en
+remplaçant `YOURDIR` par votre répertoire de compilation) :
 
 ```bash
 alias exaDEM='~/YOURDIR/build/exaDEM'
 ```
 
-ou, pour le shell courant uniquement, depuis le répertoire de compilation :
+ou, pour le seul terminal courant, depuis le répertoire de compilation :
 
 ```bash
 alias exaDEM=$PWD/exaDEM
@@ -56,7 +57,7 @@ alias exaDEM=$PWD/exaDEM
 
 ## Tests
 
-Un ensemble de cas tests minimaux (tests de non-régression) se lance depuis le répertoire de compilation avec :
+Une série de cas tests minimaux (tests de non-régression) se lance depuis le répertoire de compilation :
 
 ```bash
 ctest --test-dir example
@@ -66,5 +67,5 @@ Voir [Contribuer](../Developer/contributing.md#tests).
 
 ## Supercalculateurs
 
-`exaDEM` repose sur exaNBody : les instructions pour lancer des applications exaNBody sur supercalculateur (par
-exemple Adastra) sont données dans la [documentation d'exaNBody](https://github.com/Collab4exaNBody/doc_exaNBody).
+`exaDEM` reposant sur exaNBody, les consignes d'exécution des applications exaNBody sur supercalculateur (Adastra par
+exemple) s'appliquent : elles sont données dans la [documentation d'exaNBody](https://github.com/Collab4exaNBody/doc_exaNBody).

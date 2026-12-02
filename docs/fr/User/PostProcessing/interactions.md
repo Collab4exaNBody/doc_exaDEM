@@ -6,17 +6,18 @@ icon: material/vector-link
 
 ## Sortie des interactions
 
-Les opérateurs de contact peuvent écrire les principales informations de chaque interaction (voir les types
+Les opérateurs de contact peuvent exporter les principales informations de chaque interaction (voir les types
 d'interactions des [sphères](../Particles/spheres.md#interactions) et des [polyèdres](../Particles/polyhedra.md#interactions))
-pour des analyses après simulation. Fixez `analysis_interaction_dump_frequency` dans le bloc `global` :
+en vue d'analyses après simulation. Il suffit de définir `analysis_interaction_dump_frequency` dans le bloc `global` :
 
 ```yaml linenums="1"
 global:
   analysis_interaction_dump_frequency: 500
 ```
 
-Les fichiers sont écrits dans `<dir_name>/ExaDEMAnalyses/` : pour chaque pas de sortie `XXX`, un dossier avec un
-fichier par processus MPI, `Interaction_XXX/Interaction_XXX_MPIRANK.txt`. Pour chaque interaction, les colonnes sont :
+Les fichiers sont écrits dans `<dir_name>/ExaDEMAnalyses/` : pour chaque pas de sortie `XXX`, un dossier contient un
+fichier par processus MPI, `Interaction_XXX/Interaction_XXX_MPIRANK.txt`. Chaque interaction y occupe une ligne, avec
+les colonnes suivantes :
 
 - l'identifiant de la particule $i$ (`uint64_t`) ;
 - l'identifiant de la particule $j$, ou du driver pour les types 4 à 12 (`uint64_t`) ;
@@ -28,22 +29,22 @@ fichier par processus MPI, `Interaction_XXX/Interaction_XXX_MPIRANK.txt`. Pour c
 
 !!! warning "Attention"
 
-    Les interactions inactives sont filtrées, et les interactions symétriques sont stockées une seule fois.
+    Les interactions inactives sont exclues, et chaque interaction symétrique n'est écrite qu'une fois.
 
 !!! note
 
     Exemple : `example/polyhedra/analyses/interaction.msp`.
 
-`scripts/post_processing/interaction_summary.py` lit tous les fichiers d'interactions et trace le nombre
-d'interactions par type (`types.pdf`) et le nombre total d'interactions (`count.pdf`) en fonction du pas. C'est une base
-pour d'autres analyses :
+`scripts/post_processing/interaction_summary.py` lit l'ensemble des fichiers d'interactions et trace, en fonction du
+pas, le nombre d'interactions par type (`types.pdf`) et leur nombre total (`count.pdf`). Il peut servir de point de
+départ à d'autres analyses :
 
 ```bash
 cd ExaDEMOutputDir/ExaDEMAnalyses
 python3 PATH_TO_ExaDEM/scripts/post_processing/interaction_summary.py
 ```
 
-Environ 104 000 octaèdres sur 200 000 pas de $5\cdot10^{-5}$ s, tombant dans un cylindre :
+Exemple : environ 104 000 octaèdres tombant dans un cylindre, sur 200 000 pas de $5\cdot10^{-5}$ s :
 
 <figure markdown="span">
   ![Analyses](../../../en/images/Analyses/analyses.png){ width="600" }
@@ -69,9 +70,9 @@ Environ 104 000 octaèdres sur 200 000 pas de $5\cdot10^{-5}$ s, tombant dans un
 
 ## `stats_interactions`
 
-Affiche le nombre d'interactions, actives et totales, par type. Une interaction est active s'il y a contact,
-c'est-à-dire si le frottement cumulé n'est pas nul. Sans paramètre. Ajoutez-le à des opérations peu fréquentes comme
-les sorties ParaView ou les points de reprise :
+Affiche, par type, le nombre d'interactions actives et le nombre total d'interactions. Une interaction est active s'il
+y a contact, c'est-à-dire si le frottement cumulé n'est pas nul. Cet opérateur, sans paramètre, se place de préférence
+dans des étapes peu fréquentes, comme les sorties ParaView ou les points de reprise :
 
 ```yaml linenums="1"
 +dump_data_paraview:

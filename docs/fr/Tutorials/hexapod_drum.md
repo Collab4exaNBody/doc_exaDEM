@@ -4,8 +4,8 @@ icon: material/rotate-3d-variant
 
 # Hexapodes dans un tambour tournant
 
-Ce tutoriel génère des hexapodes dans un tambour tournant puis lance la simulation. Les fichiers d'entrée sont dans
-`example/tutorial/hexa-rotating-drum`. La simulation a trois étapes :
+Ce tutoriel génère des hexapodes dans un tambour, puis met celui-ci en rotation. Les fichiers d'entrée se trouvent
+dans `example/tutorial/hexa-rotating-drum`. La simulation se déroule en trois étapes :
 
 1. génération des hexapodes dans le cylindre (`generator.msp`) ;
 2. dépôt de tous les hexapodes dans le cylindre (`wait.msp`) ;
@@ -13,10 +13,10 @@ Ce tutoriel génère des hexapodes dans un tambour tournant puis lance la simula
 
 !!! warning "Attention"
 
-    Le tutoriel ne fonctionne pas avec les fichiers d'exemple de la version `1.0.2` d'exaDEM. Utilisez une version plus
-    récente, ou changez la région `AREA` de `generator.msp` en `bounds: [ [ 0, 0, 18 ], [ 20, 7.5, 20 ] ]`.
+    Le tutoriel ne fonctionne pas avec les fichiers d'exemple de la version `1.0.2` d'exaDEM. Utilisez une version
+    plus récente, ou remplacez la région `AREA` de `generator.msp` par `bounds: [ [ 0, 0, 18 ], [ 20, 7.5, 20 ] ]`.
 
-Les ingrédients de l'étape de génération sont :
+L'étape de génération fait intervenir :
 
 - la forme du polyèdre ;
 - le cylindre ;
@@ -58,8 +58,8 @@ I/m 0.13266 0.13266 0.13266
 >
 ```
 
-Un polydata ParaView est fourni pour cette forme (`alpha3.vtk`) : exaDEM n'affiche pas correctement les hexapodes, qui
-n'ont pas de face (sinon, un fichier `your_shape.vtk` est écrit à l'initialisation).
+Un polydata ParaView est fourni pour cette forme (`alpha3.vtk`), car exaDEM ne sait pas afficher correctement les
+hexapodes, qui n'ont pas de face (pour les autres formes, un fichier `your_shape.vtk` est écrit à l'initialisation).
 
 <figure markdown="span">
   ![alpha3](../../en/images/ExaDEM/tuto_alpha3.png){ width="400" }
@@ -67,8 +67,8 @@ n'ont pas de face (sinon, un fichier `your_shape.vtk` est écrit à l'initialisa
 
 ### Cylindre
 
-Le tambour est un cylindre infini centré en (10, 3.75, 10) de rayon 16. Les contacts avec lui sont détectés pendant la
-construction des listes de voisins (`nbh_polyhedron`).
+Le tambour est un cylindre infini de rayon 16, centré en (10 ; 3,75 ; 10). Les contacts avec ce cylindre sont
+détectés lors de la construction des listes de voisins (`nbh_polyhedron`).
 
 ```yaml linenums="1"
 setup_drivers:
@@ -80,12 +80,13 @@ setup_drivers:
 
 !!! note
 
-    `setup_drivers` fait partie du graphe d'exécution par défaut d'exaDEM, à `nop` (aucune opération) par défaut.
+    `setup_drivers` fait partie du graphe d'exécution par défaut d'exaDEM ; il vaut `nop` (aucune opération) tant
+    qu'il n'est pas redéfini.
 
 ### Loi de contact
 
-La loi de contact calcule les forces entre polyèdres et entre le cylindre et les polyèdres. La gravité s'applique
-partout.
+La loi de contact calcule les forces entre polyèdres ainsi qu'entre le cylindre et les polyèdres. La gravité
+s'applique à toutes les particules.
 
 ```yaml linenums="1"
 compute_force:
@@ -97,7 +98,7 @@ compute_force:
 
 ### Zone de génération et domaine
 
-Les particules sont générées dans la boîte comprise entre (0, 0, 18) et (20, 7.5, 20) :
+Les particules sont générées dans la boîte comprise entre (0 ; 0 ; 18) et (20 ; 7,5 ; 20) :
 
 ```yaml linenums="1"
 particle_regions:
@@ -105,7 +106,7 @@ particle_regions:
      bounds: [ [ 0, 0, 18 ], [ 20, 7.5, 20 ] ]
 ```
 
-et le domaine contient la région `AREA` :
+et le domaine est choisi de façon à contenir la région `AREA` :
 
 ```yaml linenums="1"
 domain:
@@ -129,7 +130,7 @@ add_particles:
      region: AREA
 ```
 
-Les hexapodes de cette région sont ensuite initialisés. La densité par défaut vaut 1 ; le volume utilisé pour calculer
+Les hexapodes de cette région sont ensuite initialisés. La densité vaut 1 par défaut ; le volume qui sert à calculer
 la masse est stocké dans la forme.
 
 ```yaml linenums="1"
@@ -144,8 +145,8 @@ init_new_particles:
      region: AREA
 ```
 
-`input_data` enchaîne ces blocs. `init_rcb_grid` doit venir en premier : il construit la décomposition de domaine MPI
-utilisée par tous les opérateurs de création de particules.
+`input_data` enchaîne ces blocs. `init_rcb_grid` doit être appelé en premier : il construit la décomposition de
+domaine MPI dont dépendent tous les opérateurs de création de particules.
 
 ```yaml linenums="1"
 input_data:
@@ -158,8 +159,8 @@ input_data:
 
 ### Générateur
 
-`add_generated_particles` (`nop` par défaut) est appelé tous les `simulation_generator_frequency` pas, fixé dans le
-bloc `global` (`simulation_generator_frequency: 40000`, `-1` par défaut) :
+`add_generated_particles` (`nop` par défaut) est appelé tous les `simulation_generator_frequency` pas, valeur fixée
+dans le bloc `global` (ici `simulation_generator_frequency: 40000` ; `-1` par défaut) :
 
 ```yaml linenums="1"
 add_generated_particles:
@@ -169,7 +170,7 @@ add_generated_particles:
 
 ### Lancement
 
-Environ 11 minutes sur 12 cœurs :
+Le calcul prend environ 11 minutes sur 12 cœurs :
 
 ```bash
 mpirun -n 2 ./exaDEM generator.msp --omp_num_threads 2
@@ -195,9 +196,9 @@ mpirun -n 2 ./exaDEM generator.msp --omp_num_threads 2
 
 ## Étape 2 : dépôt
 
-La deuxième étape attend la fin du dépôt, du pas 1 200 000 (12 s) au pas 1 400 000 (14 s). L'instantané du pas
-1 200 000 est chargé et la génération désactivée. N'oubliez pas de définir le rayon de coupure des hexapodes avec
-`radius_from_shape`, utilisé pour construire les listes de Verlet.
+La deuxième étape laisse le dépôt se terminer, du pas 1 200 000 (12 s) au pas 1 400 000 (14 s). On recharge
+l'instantané du pas 1 200 000 et on désactive la génération. N'oubliez pas de définir le rayon de coupure des
+hexapodes avec `radius_from_shape` : il sert à construire les listes de Verlet.
 
 ```yaml linenums="1"
 input_data:
@@ -211,13 +212,13 @@ global:
   simulation_generator_frequency: -1
 ```
 
-Environ 4 minutes sur 12 cœurs :
+Le calcul prend environ 4 minutes sur 12 cœurs :
 
 ```bash
 mpirun -n 2 ./exaDEM wait.msp --omp_num_threads 2
 ```
 
-À la fin de la deuxième étape, le dépôt est stable (vitesse nulle) :
+À la fin de la deuxième étape, le dépôt est stabilisé (vitesses nulles) :
 
 <figure markdown="span">
   ![Fin de l'étape 2](../../en/images/ExaDEM/step2-end.png){ width="700" }
@@ -226,14 +227,14 @@ mpirun -n 2 ./exaDEM wait.msp --omp_num_threads 2
 ## Étape 3 : rotation
 
 Le tambour tourne du pas 1 400 000 (14 s) au pas 5 000 000 (50 s). La vitesse angulaire se déduit du nombre de Froude
-$Fr = \omega^2 R / g$, soit $\omega = \sqrt{Fr\,g/R}$. Pour un régime de cascade avec $Fr = 0.2$ :
-$\omega = \sqrt{0.2 \times 9.81 / 16} \approx 0.35$ rad/s.
+$Fr = \omega^2 R / g$, soit $\omega = \sqrt{Fr\,g/R}$. Pour obtenir un régime de cascade avec $Fr = 0{,}2$ :
+$\omega = \sqrt{0{,}2 \times 9{,}81 / 16} \approx 0{,}35$ rad/s.
 
 ```yaml
       vrot: [0, 0.35, 0]
 ```
 
-Le réseau de contacts (forces normales) entre les hexapodes est aussi écrit :
+On écrit également le réseau de contacts (forces normales) entre les hexapodes :
 
 ```yaml linenums="1"
 global:

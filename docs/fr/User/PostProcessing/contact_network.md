@@ -4,8 +4,9 @@ icon: material/graph-outline
 
 # Réseau de contacts
 
-Le réseau de contacts affiche les contacts dans ParaView : chaque contact actif est un segment portant la force normale
-calculée par la loi de contact. Il est écrit avec les autres fichiers ParaView quand `enable_contact_network` est vrai :
+Le réseau de contacts permet de visualiser les contacts dans ParaView : chaque contact actif y apparaît comme un
+segment portant la force normale calculée par la loi de contact. Il est écrit en même temps que les autres fichiers
+ParaView lorsque `enable_contact_network` vaut `true` :
 
 ```yaml linenums="1"
 global:
@@ -34,8 +35,9 @@ Voir aussi le tutoriel des [hexapodes dans un tambour tournant](../../Tutorials/
 
 !!! note "Étendre l'opérateur"
 
-    - D'autres valeurs par contact peuvent être écrites : changez le `StorageType` de la structure `NetworkFunctor`,
-      remplissez-le dans son opérateur `() (exaDEM::Interaction* I, const size_t offset, const size_t size)`, puis
-      ajoutez un champ dans `write_pvtp` et dans `write_vtp`.
-    - L'opérateur est rapide et rarement appelé, mais il n'est pas parallélisé avec OpenMP, car le réseau est stocké
-      dans une `std::map`.
+    - Il est possible d'écrire d'autres grandeurs par contact : modifiez le `StorageType` de la structure
+      `NetworkFunctor`, renseignez-le dans son opérateur
+      `() (exaDEM::Interaction* I, const size_t offset, const size_t size)`, puis ajoutez le champ correspondant dans
+      `write_pvtp` et `write_vtp`.
+    - L'opérateur est rapide et rarement appelé ; il n'est toutefois pas parallélisé avec OpenMP, le réseau étant
+      stocké dans une `std::map`.

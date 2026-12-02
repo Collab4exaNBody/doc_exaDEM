@@ -42,12 +42,12 @@ Deux particules du même type dans le domaine `[[0,0,0],[10,10,10]]` :
 0 7.5 5.0 5.0
 ```
 
-`add_xyz` ajoute les particules d'un fichier xyz à une simulation existante, et lit des fichiers à plusieurs types de
-particules.
+`add_xyz` ajoute les particules d'un fichier xyz à une simulation existante ; il accepte des fichiers contenant
+plusieurs types de particules.
 
 ## `write_xyz`
 
-Écrit un fichier texte (`.xyz`) avec les champs choisis.
+Écrit un fichier texte (`.xyz`) contenant les champs choisis.
 
 | Paramètre | Description |
 | :--- | :--- |
@@ -57,9 +57,10 @@ particules.
 
 !!! note
 
-    La première ligne contient le nombre de particules, la seconde la description du « lattice », utile avec Ovito.
+    La première ligne indique le nombre de particules, la seconde la description du réseau (« Lattice »), utile pour
+    Ovito.
 
-Exemple : remplacer les points de reprise MPI-IO par des fichiers xyz.
+Exemple : écrire des fichiers xyz à la place des points de reprise MPI-IO.
 
 ```yaml linenums="1"
 dump_data_xyz:
@@ -75,8 +76,8 @@ global:
   simulation_dump_frequency: 500
 ```
 
-`scripts/post_processing/profile_pos_vel.py` est un script minimal et facile à adapter qui calcule les moyennes des
-composantes de position et de vitesse de ces fichiers et écrit `mean_r_v.pdf` :
+`scripts/post_processing/profile_pos_vel.py`, un script minimal et facile à adapter, calcule à partir de ces fichiers
+les moyennes des composantes de la position et de la vitesse, puis écrit `mean_r_v.pdf` :
 
 <figure markdown="span">
   ![Position et vitesse moyennes](../../../en/images/Analyses/mean_r_v.png){ width="600" }

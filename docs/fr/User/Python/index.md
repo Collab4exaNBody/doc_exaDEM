@@ -4,20 +4,20 @@ icon: simple/python
 
 # Outils Python
 
-Le dossier `scripts` d'exaDEM fournit des scripts Python de pré-traitement et de post-traitement : préparation des
-données d'entrée et analyse des sorties de simulation.
+Le dossier `scripts` d'exaDEM rassemble des scripts Python de pré- et de post-traitement, qui servent à préparer les
+données d'entrée et à analyser les résultats des simulations.
 
 ## Présentation
 
-Les outils ont deux parties :
+Ces outils se composent de deux parties :
 
 - une bibliothèque (`scripts/lib`) avec les fonctionnalités génériques : structures de données (particules,
   interactions, géométries), utilitaires d'entrées/sorties et outils de calcul ;
-- des scripts autonomes (`scripts/pre_processing` et `scripts/post_processing`) pour des cas d'usage précis, comme la
-  génération de configurations ou l'analyse de résultats, construits sur la bibliothèque.
+- des scripts autonomes (`scripts/pre_processing` et `scripts/post_processing`), construits sur cette bibliothèque,
+  qui répondent à des besoins précis comme la génération de configurations ou l'analyse de résultats.
 
-`source scripts/setenv.sh` règle le `PYTHONPATH` pour que la bibliothèque soit utilisable sans installation ; les
-scripts peuvent alors être lancés depuis n'importe où.
+La commande `source scripts/setenv.sh` configure le `PYTHONPATH` de sorte que la bibliothèque soit utilisable sans
+installation ; les scripts peuvent alors être lancés depuis n'importe quel répertoire.
 
 ## Pré-traitement
 
@@ -59,11 +59,11 @@ Calcule, à partir de séries temporelles d'instantanés de particules `.xyz` et
 - les forces globales sur les parois ;
 - la déformation globale de l'assemblage.
 
-Pour chaque pas, il charge l'instantané et le fichier d'interactions, regroupe les particules par amas, calcule le
-tenseur des contraintes à partir des forces et positions de contact (normalisé par le volume de l'amas, ou par la
-densité des particules), sépare les contacts selon leur position pour sommer les forces sur les bords
-haut/bas/gauche/droite, et calcule la déformation à partir de la boîte englobante des particules par rapport au premier
-pas.
+Pour chaque pas, le script charge l'instantané et le fichier d'interactions correspondant, regroupe les particules
+par amas et calcule le tenseur des contraintes à partir des forces et des positions de contact (normalisé par le volume
+de l'amas, ou via la densité des particules). Il répartit ensuite les contacts selon leur position pour sommer les
+forces sur les bords haut, bas, gauche et droit, et calcule la déformation à partir de la boîte englobante des
+particules, par rapport à celle du premier pas.
 
 **Entrées** :
 
@@ -106,7 +106,7 @@ python compute_clusters_stresses_tensors.py --dir . --density 2500
 
 !!! warning "Limitation"
 
-    Le script suppose une correspondance correcte entre les fichiers `.xyz` et les fichiers d'interactions.
+    Le script suppose que chaque fichier `.xyz` est bien associé au fichier d'interactions du même pas.
 
 ## Autres scripts
 

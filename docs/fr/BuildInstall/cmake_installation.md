@@ -34,12 +34,12 @@ icon: simple/cmake
     export PATH_TO_YAML=$PWD/install-yaml-cpp
     ```
 
-    Vous pouvez ensuite supprimer `yaml-cpp` et `build-yaml-cpp`. Pour compiler onika, exaNBody et exaDEM, ajoutez
-    `-DCMAKE_PREFIX_PATH=${PATH_TO_YAML}` aux commandes `cmake`.
+    Les répertoires `yaml-cpp` et `build-yaml-cpp` peuvent ensuite être supprimés. Lors de la compilation d'onika,
+    d'exaNBody et d'exaDEM, ajoutez `-DCMAKE_PREFIX_PATH=${PATH_TO_YAML}` aux commandes `cmake`.
 
 ### onika et exaNBody
 
-Votre système doit fournir `MPI`. Compilez ensuite `onika` et `exaNBody` :
+Une implémentation de `MPI` doit être disponible sur la machine. Compilez ensuite `onika` puis `exaNBody` :
 
 === "Ubuntu CPU"
 
@@ -62,7 +62,7 @@ Votre système doit fournir `MPI`. Compilez ensuite `onika` et `exaNBody` :
 
 === "Ubuntu GPU"
 
-    Remplacez `86` dans `-DCMAKE_CUDA_ARCHITECTURES` par la compute capability de votre `GPU`.
+    Dans `-DCMAKE_CUDA_ARCHITECTURES`, remplacez `86` par la *compute capability* de votre `GPU`.
 
     ```bash linenums="1"
     export CURRENT_HOME=$PWD
@@ -83,8 +83,9 @@ Votre système doit fournir `MPI`. Compilez ensuite `onika` et `exaNBody` :
 
 === "Topaze GPU (CCRT)"
 
-    Copiez les dépôts onika et exaNBody sur Topaze. Vous pouvez charger `yaml-cpp` avec `module load yaml-cpp/` et
-    ajouter `-DCMAKE_PREFIX_PATH=/ccc/products/yaml-cpp-0.6.3/system/default/` aux commandes `cmake`.
+    Copiez au préalable les dépôts onika et exaNBody sur Topaze. `yaml-cpp` peut être chargé avec
+    `module load yaml-cpp/`, en ajoutant `-DCMAKE_PREFIX_PATH=/ccc/products/yaml-cpp-0.6.3/system/default/` aux
+    commandes `cmake`.
 
     ```bash linenums="1"
     module load gnu/13.2.0 cuda/12.4 mpi/openmpi/4.1.6 cmake/3.29.6
@@ -107,12 +108,12 @@ Votre système doit fournir `MPI`. Compilez ensuite `onika` et `exaNBody` :
 
 ### Dépendances optionnelles
 
-- `CUDA` ou `HIP`, activés à la compilation d'onika ;
+- `CUDA` ou `HIP`, à activer lors de la compilation d'onika ;
 - `RSA_MPI`, voir [Paquets optionnels](optional_packages.md#rsa_mpi).
 
 ## Compiler exaDEM
 
-Avec `onika_DIR` et `exaNBody_DIR` pointant vers les installations :
+Une fois `onika_DIR` et `exaNBody_DIR` définis et pointant vers les installations :
 
 ```bash linenums="1"
 git clone https://github.com/Collab4exaNBody/exaDEM.git
@@ -129,9 +130,10 @@ mkdir build-exaDEM && cd build-exaDEM
 
 === "GPU (A100)"
 
-    `exaDEM` n'a pas d'option `cmake` propre au GPU : le support GPU vient d'onika/exaNBody. Vérifiez que `onika_DIR`
-    et `exaNBody_DIR` pointent vers des installations compilées avec `-DONIKA_BUILD_CUDA=ON` et la bonne valeur de
-    `-DCMAKE_CUDA_ARCHITECTURES` (onglet « Ubuntu GPU » ci-dessus) ; la commande est alors identique à la version CPU.
+    `exaDEM` n'a pas d'option `cmake` spécifique au GPU : le support GPU est hérité d'onika et d'exaNBody. Vérifiez que
+    `onika_DIR` et `exaNBody_DIR` désignent des installations compilées avec `-DONIKA_BUILD_CUDA=ON` et la bonne valeur
+    de `-DCMAKE_CUDA_ARCHITECTURES` (onglet « Ubuntu GPU » ci-dessus) ; la commande est ensuite la même que pour la
+    version CPU.
 
     ```bash
     cmake ../exaDEM -DCMAKE_BUILD_TYPE=Release
@@ -151,14 +153,14 @@ mkdir build-exaDEM && cd build-exaDEM
 
 !!! warning "Attention"
 
-    Chargez l'environnement d'`exaDEM` avant de lancer un calcul : `source bin/setup-env.sh`.
+    Pensez à charger l'environnement d'`exaDEM` avant de lancer un calcul : `source bin/setup-env.sh`.
 
 !!! note "Note historique (versions ≤ 1.1.1 uniquement)"
 
-    Dans ces versions, le nombre maximal de sommets par forme de particule valait 8 par défaut et pouvait être modifié
-    avec `-DEXADEM_MAX_VERTICES=N`. Cette option n'existe plus.
+    Dans ces versions, une forme de particule comptait au plus 8 sommets par défaut, valeur modifiable avec
+    `-DEXADEM_MAX_VERTICES=N`. Cette option a depuis disparu.
 
-`./exaDEM --help plugins` liste les plugins et leurs opérateurs, par exemple :
+La commande `./exaDEM --help plugins` affiche la liste des plugins et de leurs opérateurs, par exemple :
 
 ```text
 + exadem_force_fieldPlugin
@@ -174,7 +176,7 @@ mkdir build-exaDEM && cd build-exaDEM
 
 ## Supercalculateurs du CEA
 
-Définissez d'abord `export exaNBody_DIR=${path_to_exaNBody}` et `export onika_DIR=${path_to_onika}`.
+Commencez par définir `export exaNBody_DIR=${path_to_exaNBody}` et `export onika_DIR=${path_to_onika}`.
 
 === "Topaze Milan"
 

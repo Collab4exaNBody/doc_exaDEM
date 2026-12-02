@@ -4,8 +4,9 @@ icon: material/swap-horizontal
 
 # Changer le type de mouvement
 
-Le type de mouvement d'un driver peut changer en cours de simulation. Ajoutez un ou plusieurs opérateurs
-`modify_motion` au batch `driver_motion_policy` (`nop` par défaut) ; chacun cible un driver par son `id`.
+Le type de mouvement d'un driver peut être modifié en cours de simulation. Il suffit d'ajouter un ou plusieurs
+opérateurs `modify_motion` au batch `driver_motion_policy` (`nop` par défaut), chacun désignant un driver par son
+`id`.
 
 ## `modify_motion`
 

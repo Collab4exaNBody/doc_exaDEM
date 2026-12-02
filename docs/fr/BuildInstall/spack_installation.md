@@ -4,12 +4,12 @@ icon: material/package-variant-closed
 
 # **Installation Spack**
 
-L'installation avec `spack` est à privilégier pour celles et ceux qui ne développent pas dans `exaDEM`. Seules les
-versions stables sont disponibles avec `Spack`, en `CPU` uniquement.
+L'installation par `spack` est la plus adaptée si vous n'avez pas besoin de modifier le code d'`exaDEM`. Seules les
+versions stables sont proposées, et uniquement pour le `CPU`.
 
 !!! note
 
-    La branche `main` d'`exaDEM` n'est jamais disponible avec cette méthode d'installation.
+    La branche `main` d'`exaDEM` n'est pas disponible par cette méthode d'installation.
 
 ## Installer Spack
 
@@ -21,15 +21,15 @@ source ${SPACK_ROOT}/share/spack/setup-env.sh
 
 ## Installer exaDEM
 
-Récupérez le dépôt `spack` des projets Collab4exaNBody et ajoutez-le à spack ; il contient les paquets `exanbody` et
-`exadem` :
+Récupérez le dépôt `spack` des projets Collab4exaNBody, qui contient les paquets `exanbody` et `exadem`, puis
+déclarez-le à spack :
 
 ```bash
 git clone https://github.com/Collab4exaNBody/spack-repos.git
 spack repo add spack-repos
 ```
 
-Installez ensuite `exaDEM` (ce qui installe aussi `cmake`, `yaml-cpp`, `onika` et `exanbody`) :
+Installez ensuite `exaDEM` ; `cmake`, `yaml-cpp`, `onika` et `exanbody` sont installés au passage :
 
 ```bash
 spack install exadem

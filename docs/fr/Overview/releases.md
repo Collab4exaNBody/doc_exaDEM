@@ -6,8 +6,9 @@ icon: octicons/versions-16
 
 ## **Versions**
 
-Les versions d'`exaDEM` sont étiquetées sur GitHub (`vX.Y.Z`). La version est fixée par `EXADEM_VERSION` dans
-`CMakeLists.txt` ; la branche `main` est actuellement en **1.2.3** (en développement).
+Chaque version d'`exaDEM` correspond à une étiquette GitHub (`vX.Y.Z`). Le numéro de version est défini par
+`EXADEM_VERSION` dans `CMakeLists.txt` ; la branche `main` correspond actuellement à la **1.2.3**, en cours de
+développement.
 
 ## **Dépendances utilisées dans cette documentation**
 
@@ -28,56 +29,56 @@ Les versions d'`exaDEM` sont étiquetées sur GitHub (`vX.Y.Z`). La version est 
     **✨ Nouvelles fonctionnalités**
 
     - *Fragmentation*
-        - `number_weight_contact_polyhedron` pondère `kn`/`kt` par le nombre de contacts actifs simultanés entre la même
-          paire de particules, ce qui garde une raideur de contact cohérente juste après la rupture d'une liaison.
+        - `number_weight_contact_polyhedron` pondère `kn`/`kt` par le nombre de contacts simultanément actifs entre
+          deux mêmes particules, afin que la raideur de contact reste cohérente juste après la rupture d'une liaison.
           Voir [Raideur de contact pondérée](../User/Fragmentation/index.md#raideur-de-contact-ponderee-apres-rupture).
         - La fragmentation n'est plus une fonctionnalité expérimentale.
     - *Champs*
-        - Nouveau champ de particule `group`, utilisé pour choisir les paramètres de contact multi-matériaux
-          indépendamment du `type` : plusieurs types peuvent partager le même groupe et la même loi de contact.
+        - Nouveau champ de particule `group`, qui sélectionne les paramètres de contact multi-matériaux
+          indépendamment du `type` : plusieurs types peuvent ainsi partager un groupe, et donc une loi de contact.
         - Nouveau paramètre `group` de `set_fields`.
-        - Nouvel opérateur `set_group` pour (ré)affecter le champ `group` selon le type de particule.
+        - Nouvel opérateur `set_group`, qui (ré)affecte le champ `group` en fonction du type de particule.
     - *Champ de forces*
         - Nouvel opérateur `check_group_completeness` : arrête la simulation si une particule référence un groupe non
           couvert par `multimat_contact_params` / `drivers_contact_params`.
     - *Entrées / sorties*
-        - Champ `group` dans les lecteurs/écrivains de dump, y compris les anciens lecteurs Rockable (les anciens
-          écrivains ne sont pas concernés).
+        - Prise en charge du champ `group` par les lecteurs et écrivains de dump, y compris les anciens lecteurs
+          Rockable (les anciens écrivains ne sont pas concernés).
         - Opérateur `dump_inspector` (et `scripts/tools/dump_inspector.sh`) : affiche l'en-tête d'un fichier `.dump`.
         - Opérateur `dump_to_txt` (et `scripts/tools/ConvExaDEMToTxt`) : exporte un fichier `.dump` en fichiers texte.
         - Opérateur `dump_to_rockable` (et `scripts/tools/ConvExaDEMToRockable`) : exporte les particules d'un fichier
           `.dump` dans un fichier Rockable `.conf`.
         - Opérateur `dump_to_xyz` (et `scripts/tools/ConvExaDEMToXYZ`) : exporte les particules d'un fichier `.dump`
           dans un fichier `.xyz`.
-        - Opérateur `restart` : reprend depuis le dernier point de reprise (ou un point donné) en lisant le fichier
-          `.dump`, le fichier de formes et le fichier des drivers. Les drivers sont désormais sauvegardés dans un format
-          dédié. `scripts/tools/restart_template.py` utilise cet opérateur.
-        - `add_xyz` lit des fichiers contenant plusieurs types de particules.
+        - Opérateur `restart` : relance le calcul à partir du dernier point de reprise (ou d'un point donné) en lisant
+          le fichier `.dump`, le fichier de formes et celui des drivers. Les drivers sont désormais sauvegardés dans un
+          format dédié. `scripts/tools/restart_template.py` s'appuie sur cet opérateur.
+        - `add_xyz` accepte des fichiers contenant plusieurs types de particules.
     - *Drivers*
         - Type de mouvement `SHAKER` pour les cylindres (exemple : `example/spheres/shaker_cylinder`).
     - *Conditions aux limites*
         - `compute_frame_velocity` pilote un cadre de particules (une région) en vitesse ou en force imposée,
-          composante par composante (`control_mode`), avec une rampe de force linéaire optionnelle. Exemples :
+          composante par composante (`control_mode`), avec en option une montée linéaire de la force. Exemples :
           `example/spheres/impose_frame` et `example/polyhedra/impose_frame_fragmentation`.
 
     **🔧 Modifications et améliorations**
 
-    - *Champ de forces* : `multimat_contact_params`, `drivers_contact_params` et `inner_bond_params` choisissent les
-      paramètres avec `group1`/`group2` (ou `group`) au lieu des noms de types (`mat1`/`mat2`/`mat`). Voir
+    - *Champ de forces* : `multimat_contact_params`, `drivers_contact_params` et `inner_bond_params` désignent les
+      paramètres par `group1`/`group2` (ou `group`) au lieu des noms de types (`mat1`/`mat2`/`mat`). Voir
       [Multi-matériaux](../User/ForceField/multimat.md).
-    - *Champs* : `set_fields` a été réécrit : les valeurs sont appliquées en un seul parcours de la grille, et les
-      valeurs aléatoires (`sigma_velocity`, `sigma_angular_velocity`, `random_quaternion`) sont générées à partir de
-      l'identifiant de la particule : elles ne dépendent plus du nombre de processus MPI ni de l'ordre des types.
+    - *Champs* : réécriture de `set_fields`. Les valeurs sont appliquées en un seul parcours de la grille, et les
+      valeurs aléatoires (`sigma_velocity`, `sigma_angular_velocity`, `random_quaternion`) sont tirées à partir de
+      l'identifiant de la particule ; elles ne dépendent donc plus du nombre de processus MPI ni de l'ordre des types.
       L'ancienne implémentation reste disponible sous le nom `set_fields_deprecated`.
     - *Performances* : `number_weight_contact_polyhedron` tourne sur GPU ; nouveau modèle de coût DEM pour
       l'équilibrage de charge ; moins de redistributions de particules dans certains opérateurs d'E/S (`restart`,
-      lecteur de dump des interactions) ; le résumé de profilage est désactivé par défaut (son coût n'est pas
-      négligeable pour les calculs très longs).
-    - *Entrées / sorties* : le dump final écrit en fin de simulation est désactivé par défaut.
-    - *ParaView* : `write_paraview_polyhedra` écrit des fichiers de grille non structurée parallèles (`.pvtu`/`.vtu`)
-      avec des champs par polyèdre choisis par le slot `fields` ; c'est la sortie par défaut des polyèdres et
-      l'ancienne version `.pvtp` a été supprimée. Les tableaux sont binaires par défaut (zlib + base64), `compression`
-      fixe le niveau (`default`, `min`, `max` ou `[0-9]`) et `binary_mode: false` écrit des fichiers ascii. Les sorties
+      lecteur de dump des interactions) ; résumé de profilage désactivé par défaut, car son coût n'est pas négligeable
+      sur les très longs calculs.
+    - *Entrées / sorties* : l'écriture d'un dump en fin de simulation est désactivée par défaut.
+    - *ParaView* : `write_paraview_polyhedra` écrit des grilles non structurées parallèles (`.pvtu`/`.vtu`), avec des
+      champs par polyèdre sélectionnés par le slot `fields` ; c'est désormais la sortie par défaut des polyèdres, et
+      l'ancienne version `.pvtp` a été supprimée. Les tableaux sont écrits en binaire par défaut (zlib + base64) :
+      `compression` règle le niveau (`default`, `min`, `max` ou `[0-9]`) et `binary_mode: false` produit de l'ascii. Les sorties
       ParaView par défaut sont définies dans `config_paraview.msp`.
     - *Refactorisation* : `Interaction` et `Classifier` réécrits avec les spans et tuples d'onika ;
       `InteractionWrapper` remplacé par `ClassifierContainer::View` et `InteractionDispatcher` par
@@ -90,13 +91,14 @@ Les versions d'`exaDEM` sont étiquetées sur GitHub (`vX.Y.Z`). La version est 
     **🐛 Corrections**
 
     - `particle_counter` écrit le nombre global de particules au lieu de celui du processus MPI 0.
-    - Les forces et moments des drivers sont réduits sur les processus MPI (nécessaire à l'extracteur de drivers en
-      parallèle).
-    - L'exécution s'arrête quand plusieurs formes ont le même nom.
+    - Les forces et moments des drivers sont sommés sur l'ensemble des processus MPI, ce dont l'extracteur de drivers
+      a besoin en parallèle.
+    - L'exécution s'arrête lorsque plusieurs formes portent le même nom.
     - Les pointeurs d'un `OBBTree` sont correctement réinitialisés.
-    - Interblocage dans le destructeur des verrous OpenMP et petite fuite mémoire dans `grid_stl_mesh`.
+    - Correction d'un interblocage dans le destructeur des verrous OpenMP et d'une petite fuite mémoire dans
+      `grid_stl_mesh`.
     - `ghost_update` ne saute plus les sous-domaines sans particules (nécessaire au couplage avec LBM).
-    - Les messages de contact indiquent les distances négatives comme des interpénétrations.
+    - Les messages de contact présentent les distances négatives comme des interpénétrations.
 
 ??? note "v1.2.2 (07/26)"
 
@@ -129,9 +131,9 @@ Les versions d'`exaDEM` sont étiquetées sur GitHub (`vX.Y.Z`). La version est 
 
 ??? note "v1.2.1 (03/26)"
 
-    - Nouveau plugin `deposit`, et un opérateur ajoutant des particules depuis un fichier XYZ.
+    - Nouveau plugin `deposit`, et nouvel opérateur d'ajout de particules à partir d'un fichier XYZ.
     - Sortie de grille passée de `grid_vtklegacy` à `grid_vtk`.
-    - Poids dans le calcul des forces des liaisons internes.
+    - Prise en compte de poids dans le calcul des forces des liaisons internes.
     - Vérification supplémentaire dans `check_rcut`.
 
 ??? note "v1.2.0 (02/26)"
@@ -166,7 +168,7 @@ Les versions d'`exaDEM` sont étiquetées sur GitHub (`vX.Y.Z`). La version est 
 
 ??? note "v1.1.5 (10/25)"
 
-    - Correction de `linear_compressive_forces` et `linear_motion` quand une surface se déplace dans le sens négatif.
+    - Correction de `linear_compressive_forces` et de `linear_motion` lorsqu'une surface se déplace dans le sens négatif.
     - Nouveaux exemples : sphères avec mouvements linéaires, polyèdres avec force de compression linéaire.
 
 ??? note "v1.1.4 (09/25)"

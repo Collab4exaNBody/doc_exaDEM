@@ -12,8 +12,8 @@ icon: material/file-swap-outline
 
 ## Arborescence des sorties
 
-`io_config` définit l'arborescence des fichiers de sortie. Ses valeurs par défaut sont définies dans la configuration
-par défaut ; vous pouvez les changer en redéfinissant le bloc `io_tree`.
+`io_config` définit l'arborescence des fichiers de sortie. Ses valeurs par défaut proviennent de la configuration par
+défaut ; pour les changer, redéfinissez le bloc `io_tree`.
 
 | Paramètre | Description |
 | :--- | :--- |

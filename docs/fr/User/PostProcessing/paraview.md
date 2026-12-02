@@ -6,17 +6,18 @@ icon: material/eye-outline
 
 ## Sorties par défaut
 
-Toutes les sorties ParaView par défaut (particules, drivers et réseau de contacts) sont définies dans
-`config_paraview.msp`. Elles sont écrites tous les `simulation_paraview_frequency` pas par le batch
-`dump_data_paraview`, qui appelle :
+Les sorties ParaView par défaut (particules, drivers et réseau de contacts) sont toutes définies dans
+`config_paraview.msp`. Le batch `dump_data_paraview` les écrit tous les `simulation_paraview_frequency` pas, en
+appelant :
 
 - `particle_write_paraview_generic` : les particules, c'est-à-dire `write_paraview` avec des sphères, et
   `write_paraview_polyhedra` + `write_paraview_obb_particles` avec des polyèdres ;
 - `paraview_driver` : les drivers ;
-- `contact_network_paraview` : le réseau de contacts, seulement si `enable_contact_network` est vrai.
+- `contact_network_paraview` : le réseau de contacts, uniquement si `enable_contact_network` vaut `true`.
 
-Pour changer les sorties des particules, redéfinissez `particle_write_paraview_generic` dans votre jeu de données (voir
-les exemples ci-dessous). Pour ajouter un opérateur aux sorties ParaView, ajoutez-le à `dump_data_paraview` :
+Pour modifier les sorties des particules, redéfinissez `particle_write_paraview_generic` dans votre jeu de données
+(voir les exemples ci-dessous). Pour exécuter un opérateur supplémentaire à chaque sortie ParaView, ajoutez-le à
+`dump_data_paraview` :
 
 ```yaml linenums="1"
 +dump_data_paraview:
@@ -25,7 +26,7 @@ les exemples ci-dessous). Pour ajouter un opérateur aux sorties ParaView, ajout
 
 ## Sphères
 
-Avec des sphères, les particules sont écrites comme des points avec leurs champs :
+Avec des sphères, chaque particule est écrite comme un point portant ses champs :
 
 ```yaml linenums="1"
 write_paraview_generic_fields:
@@ -42,22 +43,24 @@ mettez « Gaussian Radius » à 1.
 
 ## Polyèdres
 
-Il y a deux façons d'afficher des polyèdres dans ParaView :
+Il existe deux façons d'afficher des polyèdres dans ParaView :
 
-1. écrire la géométrie réelle de chaque polyèdre (sommets et faces) dans des fichiers VTK de grille non structurée
-   parallèles (`.pvtu`/`.vtu`), avec des champs par particule comme la vitesse, la masse ou la contrainte. C'est le
+1. écrire la géométrie réelle de chaque polyèdre (sommets et faces) dans des fichiers VTK parallèles de grille non
+   structurée (`.pvtu`/`.vtu`), avec des champs par particule tels que la vitesse, la masse ou la contrainte. C'est le
    comportement par défaut avec `config_polyhedra.msp` (opérateur `write_paraview_polyhedra`) ;
-2. utiliser la sortie générique (un point par particule) avec les champs d'orientation et (en option) d'homothétie, et
-   associer un maillage à chaque point dans ParaView, comme le `octahedron.vtk` écrit par `read_shape_file`.
+2. utiliser la sortie générique (un point par particule) avec les champs d'orientation et, en option, d'homothétie,
+   puis associer dans ParaView un maillage à chaque point, par exemple le fichier `octahedron.vtk` écrit par
+   `read_shape_file`.
 
 !!! note
 
-    ParaView n'inclut pas la couche de Minkowski des formes : les faces sont affichées à partir des centres des sommets.
+    ParaView ne représente pas la couche de Minkowski des formes : les faces sont tracées à partir des centres des
+    sommets.
 
 ### `write_paraview_polyhedra`
 
-Écrit, pour chaque processus MPI, un fichier `.vtu` avec les polyèdres qu'il possède (les particules fantômes ne sont
-pas écrites), et un fichier `.pvtu` qui rassemble les morceaux. Avec `filename: "ParaviewOutputFiles/exadem_0000010000"` :
+Écrit, pour chaque processus MPI, un fichier `.vtu` contenant les polyèdres dont il a la charge (les particules
+fantômes sont exclues), ainsi qu'un fichier `.pvtu` qui rassemble ces morceaux. Avec `filename: "ParaviewOutputFiles/exadem_0000010000"` :
 
 ```text
 ParaviewOutputFiles/exadem_0000010000.pvtu          # fichier à ouvrir avec ParaView
@@ -66,8 +69,8 @@ ParaviewOutputFiles/exadem_0000010000/000001.vtu    # données du processus MPI 
 ...
 ```
 
-Chaque polyèdre est une cellule de la grille non structurée : les champs sont des données de cellule (une valeur par
-polyèdre).
+Chaque polyèdre forme une cellule de la grille non structurée : les champs sont donc des données de cellule (une
+valeur par polyèdre).
 
 | Paramètre | Type | Défaut | Description |
 | :--- | :---: | :---: | :--- |
@@ -79,8 +82,9 @@ polyèdre).
 
 !!! note
 
-    Les fichiers binaires sont beaucoup plus petits et plus rapides à lire que les fichiers ascii, surtout utiles pour
-    le débogage. Un niveau de compression plus élevé réduit la taille des fichiers mais augmente le temps d'écriture.
+    Les fichiers binaires sont bien plus compacts et plus rapides à lire que les fichiers ascii, qui servent surtout
+    au débogage. Un niveau de compression plus élevé réduit la taille des fichiers, au prix d'un temps d'écriture plus
+    long.
 
 ```yaml linenums="1"
 # Défaut : fichiers binaires, compression moyenne, tous les champs
@@ -139,15 +143,15 @@ Dans ParaView :
       ![Étape 1](../../../en/images/tuto1_dump_polyhedra.png){ width="300" }
     </figure>
 
-4. dans les Glyph Parameters, choisissez « Orient » avec le mode d'orientation « Quaternion » et `orient` comme
-   vecteurs d'orientation. Pour changer la taille, cochez Scaling et choisissez un Scale Array. Dans le menu Glyph Type,
-   choisissez « Pipeline Connection » et `Octahedron.vtk` comme Input.
+4. dans les « Glyph Parameters », choisissez « Orient » avec le mode d'orientation « Quaternion » et `orient` comme
+   vecteur d'orientation. Pour régler la taille, cochez « Scaling » et choisissez un « Scale Array ». Enfin, dans le
+   menu « Glyph Type », sélectionnez « Pipeline Connection » avec `Octahedron.vtk` comme « Input ».
 
     <figure markdown="span">
       ![Étape 2](../../../en/images/tuto2_dump_polyhedra.png){ width="300" }
     </figure>
 
-1000 octaèdres tombant dans un cylindre, colorés par leur identifiant :
+1 000 octaèdres tombant dans un cylindre, colorés selon leur identifiant :
 
 <figure markdown="span">
   ![Résultat](../../../en/images/tuto3_dump_polyhedra.png){ width="600" }
@@ -155,7 +159,7 @@ Dans ParaView :
 
 ## OBB
 
-`write_paraview_obb_particles` écrit les OBB des polyèdres, dans des fichiers séparés : par défaut
+`write_paraview_obb_particles` écrit les OBB des polyèdres dans des fichiers distincts, par défaut
 `<dir_name>/ParaviewOutputFiles/obb_%010d.pvtp`, avec l'identifiant et le type de chaque polyèdre.
 
 | Paramètre | Description |
@@ -187,6 +191,6 @@ Dans ParaView :
 
 ## Drivers
 
-`paraview_driver` écrit les drivers. Les drivers RShape sont écrits dans des fichiers `shape_name_iteration.vtk` ; les
-cylindres sont aussi écrits. Pour les drivers analytiques, vous pouvez aussi utiliser les sources de ParaView
+`paraview_driver` écrit les drivers : les drivers RShape dans des fichiers `shape_name_iteration.vtk`, ainsi que les
+cylindres. Pour les drivers analytiques, on peut aussi passer par les sources de ParaView
 (« Sources » → « Geometric Shapes » → « Cylinder » / « Plane » / « Sphere »).

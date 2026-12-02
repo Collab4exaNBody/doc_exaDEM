@@ -5,23 +5,23 @@ icon: lucide/frame
 # Cadre rigide
 
 L'opérateur `compute_frame_velocity` pilote un groupe de particules (un *cadre*, par exemple le plateau de chargement
-d'un essai mécanique) comme un seul corps rigide. Pour chaque composante de la vitesse du cadre, on choisit entre :
+d'un essai mécanique) comme un corps rigide unique. Chaque composante de la vitesse du cadre peut être pilotée de deux
+façons :
 
 - un pilotage en `velocity` : la vitesse est imposée ;
-- un pilotage en `force` : la vitesse suit le mouvement d'un corps rigide virtuel de masse $M$, soumis à une force
-  cible :
+- un pilotage en `force` : la vitesse est celle d'un corps rigide virtuel de masse $M$, soumis à une force cible :
 
 $$
 M \frac{dv}{dt} = F_{target}(t) + F_{specimen} - c\, v
 $$
 
-où $F_{specimen}$ est la somme des forces agissant sur les particules de la région du cadre (la force exercée par
-l'échantillon sur le cadre), $F_{target}$ est la force appliquée par la « machine » sur le cadre, et $c$ un coefficient
-d'amortissement visqueux. La vitesse est intégrée par un schéma d'Euler explicite avec le pas de temps de la
-simulation.
+où $F_{specimen}$ est la somme des forces qui s'exercent sur les particules de la région du cadre (autrement dit, la
+force exercée par l'échantillon sur le cadre), $F_{target}$ la force appliquée par la « machine » sur le cadre, et $c$
+un coefficient d'amortissement visqueux. La vitesse est intégrée par un schéma d'Euler explicite, avec le pas de temps
+de la simulation.
 
-L'opérateur ne modifie **pas** les particules : il calcule seulement le slot `frame_velocity`. La vitesse est ensuite
-appliquée avec les opérateurs existants `freeze_particles` et `set_velocity` (avec son slot `value` relié à
+L'opérateur ne modifie **pas** les particules : il se contente de calculer le slot `frame_velocity`. Cette vitesse est
+ensuite appliquée par les opérateurs existants `freeze_particles` et `set_velocity` (dont le slot `value` est relié à
 `frame_velocity`).
 
 ## Paramètres
@@ -33,27 +33,29 @@ appliquée avec les opérateurs existants `freeze_particles` et `set_velocity` (
 | `control_mode` | `vector<string>` | `[velocity, velocity, velocity]` | mode de pilotage de chaque composante (x, y, z) : `velocity` ou `force` |
 | `imposed_velocity` | `Vec3d` | `[0,0,0]` | vitesse des composantes pilotées en vitesse |
 | `target_force` | `Vec3d` | `[0,0,0]` | force appliquée **par la machine sur le cadre** (composantes pilotées en force) |
-| `force_ramp_start` | `long` | `0` | pas de début de la rampe de force linéaire |
-| `force_ramp_steps` | `long` | `0` | nombre de pas de la rampe linéaire de 0 à `target_force` (0 : force complète immédiatement) |
+| `force_ramp_start` | `long` | `0` | pas auquel commence la montée linéaire de la force |
+| `force_ramp_steps` | `long` | `0` | durée, en pas, de la montée linéaire de 0 à `target_force` (0 : force appliquée d'emblée) |
 | `frame_damping` | `double` | `0` | coefficient d'amortissement visqueux $c$ |
-| `frame_max_velocity` | `double` | `-1` | borne sur la valeur absolue de chaque composante pilotée en force (≤ 0 : pas de borne) |
+| `frame_max_velocity` | `double` | `-1` | valeur absolue maximale de chaque composante pilotée en force (≤ 0 : pas de limite) |
 | `frame_log_frequency` | `long` | `1000` | affiche l'état du cadre (particules, force cible, force de l'échantillon, vitesse) tous les n pas (≤ 0 : jamais) |
-| `frame_velocity` | `Vec3d` (entrée/sortie) | | vitesse courante du cadre : l'état du corps virtuel, partagé par toutes les instances de l'opérateur, ce qui permet d'enchaîner des étapes de chargement sans discontinuité |
+| `frame_velocity` | `Vec3d` (entrée/sortie) | | vitesse courante du cadre, c'est-à-dire l'état du corps virtuel ; elle est partagée par toutes les instances de l'opérateur, ce qui permet d'enchaîner plusieurs étapes de chargement sans discontinuité |
 | `frame_force` | `Vec3d` (sortie) | | force exercée par l'échantillon sur le cadre ($F_{specimen}$) |
 
 !!! note "Utilisation"
 
-    - Placez `compute_frame_velocity` dans `compute_force` **après** les opérateurs de contact et de liaisons internes
-      (pour que les forces des particules soient complètes) et **avant** `freeze_particles` / `set_velocity`.
-    - La `region` de `compute_frame_velocity` doit contenir **toutes** les régions gelées et déplacées avec le cadre.
-      Une région déplacée mais absente de la somme des forces n'est pas en équilibre avec le cadre.
-    - La convention de signe suit les forces : avec une force cible de $+F$ selon $y$ sur le cadre supérieur, la machine
-      tire le cadre vers le haut (traction) ; $F_{specimen}$ est alors négative.
-    - Après une rupture brutale de l'échantillon, un cadre piloté en force accélère librement. `frame_max_velocity`
-      limite cet emballement ; c'est un artifice numérique à signaler quand il est actif.
-    - Choix de $M$ et $c$ : le cadre et l'échantillon se comportent comme un système masse-ressort de raideur $K$ (la
-      raideur de l'échantillon). La période $2\pi\sqrt{M/K}$ doit être grande devant le pas de temps, et
-      $c \approx 2\sqrt{K M}$ donne une réponse critique amortie.
+    - Placez `compute_frame_velocity` dans `compute_force`, **après** les opérateurs de contact et de liaisons
+      internes (pour que les forces sur les particules soient complètes) et **avant** `freeze_particles` /
+      `set_velocity`.
+    - La `region` de `compute_frame_velocity` doit englober **toutes** les régions gelées et déplacées avec le cadre :
+      une région déplacée mais exclue de la somme des forces ne serait pas en équilibre avec lui.
+    - Les signes suivent la convention des forces : avec une force cible de $+F$ selon $y$ sur le cadre supérieur, la
+      machine tire le cadre vers le haut (traction) et $F_{specimen}$ est alors négative.
+    - Après une rupture brutale de l'échantillon, un cadre piloté en force n'est plus retenu et accélère librement.
+      `frame_max_velocity` limite cet emballement ; il s'agit d'un artifice numérique, qu'il convient de mentionner
+      lorsqu'il intervient.
+    - Choix de $M$ et de $c$ : le cadre et l'échantillon forment un système masse-ressort de raideur $K$ (celle de
+      l'échantillon). La période $2\pi\sqrt{M/K}$ doit être grande devant le pas de temps, et
+      $c \approx 2\sqrt{K M}$ donne un amortissement critique.
 
 ## Exemples
 
@@ -122,9 +124,9 @@ appliquée avec les opérateurs existants `freeze_particles` et `set_velocity` (
 
 === "Deux étapes de chargement"
 
-    Une force latérale est d'abord appliquée progressivement, puis maintenue constante pendant qu'une vitesse axiale
-    est imposée. Les deux instances partagent le même état `frame_velocity`, et `target_force` / `force_ramp_steps`
-    doivent être identiques dans les deux étapes :
+    Une force latérale est d'abord appliquée progressivement, puis maintenue constante pendant qu'on impose une
+    vitesse axiale. Les deux instances partagent le même état `frame_velocity`, et `target_force` /
+    `force_ramp_steps` doivent avoir la même valeur dans les deux étapes :
 
     ```yaml linenums="1"
     eval_stage:

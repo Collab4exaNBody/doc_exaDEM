@@ -4,19 +4,19 @@ icon: octicons/history-16
 
 # Un peu de contexte
 
-**exaDEM** est un code de méthode des éléments discrets (DEM) pour les simulations granulaires de grande taille avec
-des particules sphériques et non sphériques.
+**exaDEM** est un code de calcul fondé sur la méthode des éléments discrets (DEM), conçu pour simuler de grands
+milieux granulaires composés de particules sphériques ou non sphériques.
 
 ## Qu'est-ce qu'exaDEM ?
 
-`exaDEM` est un code de simulation DEM développé en `C++20` dans le framework `exaNBody`, qui fournit la base des
-fonctionnalités DEM et les optimisations de performance. Sa stratégie de parallélisation est hybride : `MPI` entre les
-processus et des threads `OpenMP` dans chaque processus. `exaDEM` fonctionne aussi en `MPI` + `GPU` avec le modèle de
-programmation `CUDA` fourni par la couche onika, de sorte que les mêmes opérateurs exploitent la puissance de calcul
-des GPU.
+`exaDEM` est un code DEM écrit en `C++20` au sein du framework `exaNBody`, sur lequel reposent ses fonctionnalités
+de base et ses optimisations de performance. Sa parallélisation est hybride : `MPI` entre les processus, threads
+`OpenMP` au sein de chaque processus. `exaDEM` tourne également sur `GPU` (`MPI` + `CUDA`) grâce au modèle de
+programmation fourni par la couche onika : les mêmes opérateurs tirent ainsi parti de la puissance de calcul des
+cartes graphiques.
 
-L'objectif d'`exaDEM` est de fournir aux chercheurs et aux ingénieurs un outil moderne et passant à l'échelle pour les
-simulations DEM, de quelques centaines de grains sur un portable à des centaines de millions de grains sur un
+`exaDEM` vise à offrir aux chercheurs et aux ingénieurs un outil de simulation DEM moderne et performant à toutes les
+échelles, de quelques centaines de grains sur un ordinateur portable à des centaines de millions de grains sur un
 supercalculateur.
 
 <figure markdown="span">
@@ -25,12 +25,13 @@ supercalculateur.
 
 ## Particules
 
-`exaDEM` gère deux types de particules, choisis par le fichier de configuration inclus en tête du jeu de données :
+`exaDEM` gère deux types de particules ; c'est le fichier de configuration inclus en tête du jeu de données qui
+détermine lequel est utilisé :
 
 - les **sphères** (`config_spheres.msp`), décrites par un rayon ;
-- les **sphéro-polyèdres** (`config_polyhedra.msp`), dont les sommets sont des sphères et les arêtes des cylindres. Les
-  formes et une partie de la détection des contacts viennent du code DEM [Rockable](https://github.com/richefeu/rockable)
-  (CNRS). Cette approche représente aussi des particules non convexes comme les hexapodes.
+- les **sphéro-polyèdres** (`config_polyhedra.msp`), dont les sommets sont des sphères et les arêtes des cylindres. La
+  description des formes et une partie de la détection des contacts sont reprises du code DEM [Rockable](https://github.com/richefeu/rockable)
+  (CNRS). Cette approche permet aussi de représenter des particules non convexes, comme les hexapodes.
 
 Voir [Particules](../User/Particles/index.md).
 
@@ -51,13 +52,14 @@ matériels) et `hippoLBM` (Lattice Boltzmann) :
 
 ## Graphe d'exécution par défaut
 
-`exaDEM` utilise le système d'exécution d'opérateurs d'`exaNBody` : une simulation est un graphe d'opérateurs décrit en
-YAML. Un ensemble d'opérateurs par défaut réalise une simulation DEM avec un schéma d'intégration de Verlet vitesse.
-Inclure `config_spheres.msp` ou `config_polyhedra.msp` au début du fichier d'entrée remplace certains opérateurs laissés
-à `nop` (aucune opération) par leur version sphères ou polyèdres. **Si aucun de ces fichiers n'est inclus, la
+`exaDEM` s'appuie sur le système d'exécution d'opérateurs d'`exaNBody` : une simulation y est décrite en YAML sous la
+forme d'un graphe d'opérateurs. Les opérateurs par défaut réalisent une simulation DEM complète, intégrée en temps par
+un schéma de Verlet vitesse. L'inclusion de `config_spheres.msp` ou de `config_polyhedra.msp` en tête du fichier
+d'entrée remplace certains opérateurs laissés à `nop` (aucune opération) par leur version pour sphères ou pour
+polyèdres. **Si aucun de ces fichiers n'est inclus, la
 simulation ne fonctionne pas.**
 
-Le graphe ci-dessous montre l'enchaînement des principaux opérateurs d'`exaDEM` version 1.2.2.
+Le graphe ci-dessous montre l'enchaînement des principaux opérateurs de la version 1.2.2 d'`exaDEM`.
 
 <figure markdown="span">
   ![Graphe exaDEM](../../en/images/ExaDEMGraph.png){ width="900" }
@@ -76,5 +78,5 @@ Voir [Graphe de simulation](../User/SimulationGraph/index.md) et [Schéma numér
 
 ## Couplage
 
-`exaDEM` est couplé avec le code Lattice Boltzmann `hippoLBM` dans un code dédié nommé `ExaCoLD` (non open source) pour
-simuler des grains immergés dans un fluide.
+`exaDEM` est couplé au code Lattice Boltzmann `hippoLBM` au sein d'un code dédié, `ExaCoLD` (non open source), qui
+simule des grains immergés dans un fluide.

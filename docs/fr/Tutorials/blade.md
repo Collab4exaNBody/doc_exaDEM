@@ -4,29 +4,29 @@ icon: material/fan
 
 # Pale dans un silo
 
-Ce tutoriel met en place une pale qui descend dans un silo rempli de polyèdres.
+Ce tutoriel simule une pale qui s'enfonce dans un silo rempli de polyèdres.
 
 <figure markdown="span">
   ![Pale](../../en/images/blade.gif){ width="700" }
 </figure>
 
-Comme dans le [tutoriel des hexapodes](hexapod_drum.md), la simulation a trois étapes, avec un fichier d'entrée
-chacune :
+Comme dans le [tutoriel des hexapodes](hexapod_drum.md), la simulation comporte trois étapes, chacune avec son propre
+fichier d'entrée :
 
 1. génération des particules (`generator.msp`) ;
 2. stabilisation du dépôt (`wait.msp`) ;
 3. ajout de la pale et mise en mouvement (`run.msp`).
 
-Les fichiers sont dans `example/tutorial/blade`. Les fichiers STL sont dans le dépôt
-[exaDEM-Data](https://github.com/Collab4exaNBody/exaDEM-Data.git) : les fichiers d'entrée lisent les fichiers STL/SHP
-dans un dossier `exaDEM-Data` copié dans le répertoire de calcul.
+Les fichiers se trouvent dans `example/tutorial/blade`, et les fichiers STL dans le dépôt
+[exaDEM-Data](https://github.com/Collab4exaNBody/exaDEM-Data.git) : les jeux de données vont chercher les fichiers
+STL/SHP dans un dossier `exaDEM-Data` copié dans le répertoire de calcul.
 
 ## Étape 1 : génération
 
 ### Drivers
 
-Les particules sont générées dans un cylindre d'axe $Oz$, fermé par un fond. Les deux sont des drivers, enregistrés
-dans `setup_drivers` :
+Les particules sont générées dans un cylindre d'axe $Oz$, fermé par un fond. Ce cylindre et ce fond sont deux
+drivers, déclarés dans `setup_drivers` :
 
 ```yaml linenums="1"
 setup_drivers:
@@ -42,7 +42,7 @@ setup_drivers:
      params: { motion_type: STATIONARY }
 ```
 
-Le fond `mod_base` est la grande forme ci-dessous :
+Le fond `mod_base` correspond à la grande forme ci-dessous :
 
 <figure markdown="span">
   ![Fond](../../en/images/mod_base.png){ width="500" }
@@ -56,7 +56,7 @@ Le polyèdre utilisé dans cette simulation est défini dans `shape.shp` :
   ![Polyèdre](../../en/images/blade_polyhedron.png){ width="300" }
 </figure>
 
-Il est lu dans `input_data`, et les particules sont créées avec l'opérateur `lattice` :
+Cette forme est lue dans `input_data`, puis les particules sont créées avec l'opérateur `lattice` :
 
 ```yaml linenums="1"
 input_data:
@@ -73,8 +73,8 @@ input_data:
 
 ### Domaine
 
-Le domaine peut s'agrandir si nécessaire (`expandable: true`, selon les directions non périodiques). `cell_size`,
-`grid_dims` et `bounds` doivent être cohérents.
+Le domaine peut s'agrandir si nécessaire (`expandable: true`), dans les directions non périodiques. `cell_size`,
+`grid_dims` et `bounds` doivent être cohérents entre eux.
 
 ```yaml linenums="1"
 domain:
@@ -87,7 +87,8 @@ domain:
 
 ### Zone de génération
 
-Les particules sont générées dans une zone qui épouse le cylindre, intersection de deux régions :
+Les particules sont générées dans une zone qui épouse la forme du cylindre, définie comme l'intersection de deux
+régions :
 
 ```yaml linenums="1"
 particle_regions:
@@ -103,14 +104,15 @@ particle_regions:
 
 ### Générateur
 
-De nouveaux polyèdres sont générés tous les 25 000 pas. Il faut pour cela la fréquence, dans `global` :
+De nouveaux polyèdres sont générés tous les 25 000 pas. Il faut pour cela définir la fréquence de génération dans
+`global` :
 
 ```yaml linenums="1"
 global:
   simulation_generator_frequency: 25000
 ```
 
-et les opérateurs qui créent et initialisent les particules, dans `add_generated_particles` :
+ainsi que les opérateurs qui créent et initialisent les particules, dans `add_generated_particles` :
 
 ```yaml linenums="1"
 init_fields:
@@ -156,12 +158,13 @@ compute_force:
 
 !!! note
 
-    Pendant le dépôt, le frottement est nul. Il est modifié quand la pale se met en mouvement, à l'étape 3.
+    Pendant le dépôt, le frottement est nul. Il prend sa valeur définitive lorsque la pale se met en mouvement, à
+    l'étape 3.
 
 ### Paramètres globaux
 
-Le pas de temps, le nombre de pas, le rayon de Verlet (`rcut_inc`) et les fréquences des points de reprise et des
-sorties ParaView :
+Restent à fixer le pas de temps, le nombre de pas, le rayon de Verlet (`rcut_inc`) et la fréquence des points de
+reprise et des sorties ParaView :
 
 ```yaml linenums="1"
 global:
@@ -177,8 +180,8 @@ global:
 
 !!! tip "Performances"
 
-    Un rayon de Verlet plus grand espace les mises à jour des listes d'interactions, mais allonge les listes. Trouvez un
-    bon compromis entre les deux.
+    Un rayon de Verlet plus grand espace les mises à jour des listes d'interactions, mais allonge ces listes. Il faut
+    trouver le bon compromis entre les deux.
 
 ### Lancement
 
@@ -186,8 +189,8 @@ global:
 ./exaDEM generator.msp --omp_num_threads 12
 ```
 
-Après 1 400 000 pas, on obtient la configuration ci-dessous. Le dépôt n'est pas encore terminé : l'étape 2 attend sa
-stabilisation.
+Après 1 400 000 pas, on obtient la configuration ci-dessous. Le dépôt n'étant pas encore stabilisé, l'étape 2 le
+laisse se terminer.
 
 <figure markdown="span">
   ![Étape 1](../../en/images/blade-step1.png){ width="400" }
@@ -195,9 +198,10 @@ stabilisation.
 
 ## Étape 2 : dépôt
 
-La simulation reprend là où elle s'est arrêtée, sans le générateur. Tous les éléments sauvegardés (drivers, formes,
-particules) sont dans `ExaDEMOutputDir/CheckpointFiles/` : les drivers sont inclus depuis le fichier `.msp` écrit à cet
-effet, et les formes et les particules (avec les interactions actives) sont lues dans `input_data` :
+La simulation reprend là où elle s'était arrêtée, sans générateur cette fois. Tous les éléments sauvegardés (drivers,
+formes, particules) se trouvent dans `ExaDEMOutputDir/CheckpointFiles/` : les drivers sont inclus à partir du fichier
+`.msp` prévu à cet effet, tandis que les formes et les particules (avec leurs interactions actives) sont lues dans
+`input_data` :
 
 ```yaml linenums="1"
 includes:
@@ -214,11 +218,12 @@ input_data:
 
 !!! warning "Attention"
 
-    Appelez `radius_from_shape`, sinon les interactions ne sont pas définies.
+    N'oubliez pas d'appeler `radius_from_shape`, faute de quoi les interactions ne sont pas définies.
 
 !!! tip "Astuce"
 
-    L'opérateur [`restart`](../User/IO/checkpoint_restart.md#restart) fait désormais la même chose en une ligne.
+    L'opérateur [`restart`](../User/IO/checkpoint_restart.md#restart) permet désormais de faire la même chose en une
+    seule ligne.
 
 Après 100 000 pas (pas 1 500 000) :
 
@@ -228,12 +233,12 @@ Après 100 000 pas (pas 1 500 000) :
 
 ## Étape 3 : mouvement de la pale
 
-Une fois le dépôt stabilisé, la pale est mise en mouvement. La simulation reprend depuis le point de reprise de
-l'étape 2 comme précédemment (drivers, formes et particules), et le driver maillage STL « palefine » est ajouté avec un
-type `LINEAR_MOTION` : il descend selon $-z$ tout en tournant autour de l'axe du cylindre. Le frottement est aussi
-activé : il était maintenu à `0` pendant le dépôt pour que le lit se stabilise sans résistance, et il prend maintenant
-sa valeur finale (`mu: 0.1` particule-particule, `mu: 0.3` particule-driver) pour que la pale entraîne et compacte les
-grains en tournant.
+Une fois le dépôt stabilisé, la pale est mise en mouvement. La simulation repart du point de reprise de l'étape 2,
+comme précédemment (drivers, formes et particules), et l'on ajoute le maillage STL « palefine » comme driver de type
+`LINEAR_MOTION` : la pale descend selon $-z$ tout en tournant autour de l'axe du cylindre. Le frottement est également
+activé : maintenu à `0` pendant le dépôt pour que le lit se stabilise sans résistance, il prend maintenant sa valeur
+finale (`mu: 0.1` entre particules, `mu: 0.3` entre particules et drivers), de sorte que la pale entraîne et compacte
+les grains en tournant.
 
 ```yaml linenums="1"
 includes:
@@ -274,9 +279,9 @@ compute_force:
 
 !!! note
 
-    `driver_0001500000.msp` (inclus ci-dessus) enregistre déjà le fond et le cylindre de l'étape de dépôt ; seule la
-    pale « palefine » est nouvelle. Ce point de reprise des drivers étant chargé par `includes` et non par l'opérateur
-    `restart`, il suit l'ancien mécanisme de reprise des drivers, voir
+    `driver_0001500000.msp` (inclus ci-dessus) déclare déjà le fond et le cylindre de l'étape de dépôt ; seule la pale
+    « palefine » est nouvelle. Ce point de reprise des drivers étant chargé par `includes`, et non par l'opérateur
+    `restart`, il relève de l'ancien mécanisme de reprise des drivers ; voir
     [Entrées / sorties des drivers](../User/Drivers/io.md).
 
 <figure markdown="span">

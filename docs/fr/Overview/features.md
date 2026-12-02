@@ -10,8 +10,9 @@ icon: material/feature-search
 
     ---
 
-    Toute la simulation — mise en données, boucle en temps, sorties — est un graphe d'opérateurs décrit en YAML
-    (fichiers `.msp`). Un jeu de données ne surcharge que les blocs dont il a besoin dans la configuration par défaut.
+    Toute la simulation — mise en données, boucle en temps, sorties — est décrite en YAML (fichiers `.msp`) sous la
+    forme d'un graphe d'opérateurs. Un jeu de données ne redéfinit que les blocs de la configuration par défaut dont il
+    a besoin.
 
     [:octicons-arrow-right-24: Bases du YAML](../Beginner/GettingStarted/yaml_basics.md)
 
@@ -19,8 +20,8 @@ icon: material/feature-search
 
     ---
 
-    Décomposition de domaine MPI avec équilibrage de charge RCB, threads OpenMP, et noyaux CUDA écrits une seule fois
-    pour CPU et GPU.
+    Décomposition de domaine MPI avec équilibrage de charge RCB, threads OpenMP et noyaux CUDA : un même code source
+    sert sur CPU et sur GPU.
 
     [:octicons-arrow-right-24: Exécution](../BuildInstall/running.md)
 
@@ -28,8 +29,8 @@ icon: material/feature-search
 
     ---
 
-    Sphères, ou sphéro-polyèdres lus dans des fichiers de formes Rockable (`.shp`), y compris non convexes, avec des
-    formes cube, sphère et grain de riz intégrées.
+    Sphères, ou sphéro-polyèdres lus dans des fichiers de formes Rockable (`.shp`), éventuellement non convexes. Des
+    formes simples (cube, sphère, grain de riz) sont également fournies.
 
     [:octicons-arrow-right-24: Particules](../User/Particles/index.md)
 
@@ -38,9 +39,9 @@ icon: material/feature-search
     ---
 
     - `hooke` : force normale linéaire, frottement de Coulomb, résistance au roulement
-    - `hertz` : force normale non linéaire à partir du module d'Young et du coefficient de Poisson (sphères)
+    - `hertz` : force normale non linéaire, calculée à partir du module d'Young et du coefficient de Poisson (sphères)
     - lois de cohésion `cohesive` et `dmt` (Van der Waals)
-    - paramètres mono- ou multi-matériaux, choisis par groupe de particules
+    - paramètres mono- ou multi-matériaux, définis par groupe de particules
 
     [:octicons-arrow-right-24: Champ de forces](../User/ForceField/index.md)
 
@@ -48,8 +49,9 @@ icon: material/feature-search
 
     ---
 
-    Cylindres, parois, boules et maillages (`.stl`, `.shp`) utilisés comme frontières ou obstacles, avec des
-    mouvements fixes, linéaires, en compression, tabulés, vibrants, pendulaires ou définis par une expression.
+    Cylindres, parois, boules et maillages (`.stl`, `.shp`), utilisés comme parois ou comme obstacles. Ils peuvent
+    être fixes ou animés d'un mouvement linéaire, piloté en compression, tabulé, vibratoire, pendulaire ou défini par
+    une expression.
 
     [:octicons-arrow-right-24: Drivers](../User/Drivers/index.md)
 
@@ -57,7 +59,7 @@ icon: material/feature-search
 
     ---
 
-    Grains constitués de fragments collés, avec un critère énergétique de rupture des interfaces.
+    Grains constitués de fragments collés entre eux, dont les interfaces se rompent selon un critère énergétique.
 
     [:octicons-arrow-right-24: Fragmentation](../User/Fragmentation/index.md)
 
@@ -65,7 +67,7 @@ icon: material/feature-search
 
     ---
 
-    Cellule périodique pilotée en contrainte, pour des compressions sans paroi.
+    Cellule périodique pilotée en contrainte, pour réaliser des compressions sans paroi.
 
     [:octicons-arrow-right-24: Barostat](../User/Barostat/index.md)
 
@@ -73,8 +75,8 @@ icon: material/feature-search
 
     ---
 
-    Fichiers ParaView des particules, OBB, drivers et réseaux de contacts, tenseurs des contraintes, projections sur
-    une grille cartésienne, compteurs, barycentres, sorties des interactions.
+    Fichiers ParaView (particules, OBB, drivers, réseau de contacts), tenseur des contraintes, projection sur une
+    grille cartésienne, compteurs, barycentres, export des interactions.
 
     [:octicons-arrow-right-24: Post-traitement](../User/PostProcessing/index.md)
 
@@ -82,8 +84,8 @@ icon: material/feature-search
 
     ---
 
-    Fichiers de reprise MPI-IO des particules, des interactions et des drivers, un opérateur `restart` unique, et des
-    outils de conversion en texte, XYZ et Rockable.
+    Fichiers de reprise MPI-IO pour les particules, les interactions et les drivers, reprise en un seul opérateur
+    (`restart`), et outils de conversion aux formats texte, XYZ et Rockable.
 
     [:octicons-arrow-right-24: Entrées / sorties](../User/IO/index.md)
 
@@ -91,8 +93,8 @@ icon: material/feature-search
 
 ## **Fonctionnalités par plateforme**
 
-Le tableau ci-dessous donne les fonctionnalités d'`exaDEM` par plateforme (`CPU` ou `GPU`) et par type de particule. Il
-est indicatif et peut évoluer avec les prochaines versions.
+Le tableau ci-dessous récapitule les fonctionnalités d'`exaDEM` selon la plateforme (`CPU` ou `GPU`) et le type de
+particule. Il est donné à titre indicatif et peut évoluer d'une version à l'autre.
 
 <div class="center-table" markdown>
 
@@ -120,5 +122,5 @@ est indicatif et peut évoluer avec les prochaines versions.
 
 !!! note
 
-    Depuis la version 1.0.1, `exaDEM` réalise des simulations `GPU` avec des polyèdres. Des optimisations sont encore en
-    cours pour obtenir de bonnes performances dans toutes les configurations.
+    Depuis la version 1.0.1, `exaDEM` permet de simuler des polyèdres sur `GPU`. Des optimisations sont en cours pour
+    obtenir de bonnes performances dans toutes les configurations.

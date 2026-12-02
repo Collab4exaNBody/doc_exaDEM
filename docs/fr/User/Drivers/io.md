@@ -6,20 +6,22 @@ icon: material/content-save-cog-outline
 
 ## Reprise
 
-Les drivers sont écrits automatiquement avec les points de reprise des particules, tous les
-`simulation_dump_frequency` pas : leur état est sauvegardé dans `<dir_name>/CheckpointFiles/drivers_%010d.msp`
-(opérateur `dump_drivers`), sous forme d'une liste `drivers:`. Pour un driver `RShape`, un fichier `.shp` contenant sa
-géométrie est aussi écrit dans `CheckpointFiles/`.
+Les drivers sont sauvegardés automatiquement avec les points de reprise des particules, tous les
+`simulation_dump_frequency` pas : leur état est écrit dans `<dir_name>/CheckpointFiles/drivers_%010d.msp` (opérateur
+`dump_drivers`), sous la forme d'une liste `drivers:`. Pour un driver `RShape`, un fichier `.shp` décrivant sa
+géométrie est également écrit dans `CheckpointFiles/`.
 
-Pour reprendre avec des drivers, utilisez [l'opérateur `restart`](../IO/checkpoint_restart.md#restart) : il relit
-automatiquement `drivers_%010d.msp` (avec `read_drivers`) ; rien n'est à ajouter dans `includes:`. Voir
-[Format des drivers](../IO/checkpoint_restart.md#format-des-drivers) pour `dump_drivers` et `read_drivers`.
+Pour reprendre un calcul comportant des drivers, utilisez [l'opérateur `restart`](../IO/checkpoint_restart.md#restart) :
+il relit automatiquement `drivers_%010d.msp` (au moyen de `read_drivers`), sans qu'il soit nécessaire de modifier
+`includes:`. Les opérateurs `dump_drivers` et `read_drivers` sont décrits dans
+[Format des drivers](../IO/checkpoint_restart.md#format-des-drivers).
 
 !!! note "Anciens fichiers de drivers"
 
-    La chaîne de traitement écrit aussi un ancien format, `driver_%010d.msp` (opérateur `write_op_drivers`) : un
-    extrait `setup_drivers:`/`register_*:` à ajouter dans une liste `includes:` de premier niveau pour une reprise
-    manuelle, sans l'opérateur `restart`. Vous ne devriez pas en avoir besoin : préférez `dump_drivers` / `restart`.
+    Un fichier à l'ancien format, `driver_%010d.msp` (opérateur `write_op_drivers`), est également écrit. Il contient
+    un extrait `setup_drivers:`/`register_*:` destiné à être ajouté dans une liste `includes:` de premier niveau, pour
+    une reprise manuelle sans l'opérateur `restart`. Vous ne devriez pas en avoir besoin : préférez la combinaison
+    `dump_drivers` / `restart`.
 
     ```yaml linenums="1"
     grid_flavor: grid_flavor_dem
@@ -32,12 +34,12 @@ automatiquement `drivers_%010d.msp` (avec `read_drivers`) ; rien n'est à ajoute
 
 ## ParaView
 
-Les drivers `RShape` sont aussi écrits à chaque sortie ParaView (`simulation_paraview_frequency`), translatés et
-orientés, dans `<dir_name>/ParaviewOutputFiles/` sous le nom `shape_name_iteration.vtk`.
+Les drivers `RShape` sont aussi écrits à chaque sortie ParaView (`simulation_paraview_frequency`), dans leur position
+et leur orientation courantes, sous le nom `<dir_name>/ParaviewOutputFiles/shape_name_iteration.vtk`.
 
 ## `print_drivers`
 
-Affiche un résumé des drivers. Il est appelé par défaut à l'initialisation d'une simulation.
+Affiche un récapitulatif des drivers. Cet opérateur est appelé par défaut à l'initialisation de la simulation.
 
 ```yaml
 - print_drivers
