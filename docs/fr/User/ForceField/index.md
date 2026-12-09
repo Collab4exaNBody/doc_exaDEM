@@ -12,6 +12,7 @@ gravité et autres forces extérieures. Ces opérateurs sont appelés dans le ba
 - [**Multi-matériaux**](multimat.md) — paramètres de contact par groupe de particules et par driver
 - [**Vérification de la loi de Hertz**](hertz_verification.md) — cas tests d'impact normal
 - [**Forces extérieures**](external_forces.md) — gravité, traînée quadratique, force d'un fluide sur grille
+- [**Mouvement brownien**](brownian_motion.md) — thermostat de Langevin : traînée de Stokes et force aléatoire thermique
 
 La loi des liaisons cohésives entre les fragments d'un même grain est décrite dans
 [Fragmentation](../Fragmentation/index.md#forces-des-liaisons-internes).

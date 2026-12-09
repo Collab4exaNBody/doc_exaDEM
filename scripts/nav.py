@@ -54,6 +54,7 @@ NAV = [
             (None, None, "User/ForceField/multimat.md"),
             (None, None, "User/ForceField/hertz_verification.md"),
             (None, None, "User/ForceField/external_forces.md"),
+            (None, None, "User/ForceField/brownian_motion.md"),
         ]),
         ("Fragmentation", "Fragmentation", "User/Fragmentation/index.md"),
         ("Barostat", "Barostat", "User/Barostat/index.md"),

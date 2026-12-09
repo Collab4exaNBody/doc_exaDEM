@@ -12,6 +12,7 @@ other external forces. They are called in the `compute_force` batch of the numer
 - [**Multi-material**](multimat.md) — contact parameters per particle group and per driver
 - [**Verification of the Hertz law**](hertz_verification.md) — normal impact benchmarks
 - [**External forces**](external_forces.md) — gravity, quadratic drag, fluid grid force
+- [**Brownian motion**](brownian_motion.md) — Langevin thermostat: Stokes drag and thermal random force
 
 The cohesive bond law between the fragments of a grain is described in
 [Fragmentation](../Fragmentation/index.md#inner-bond-forces).

@@ -60,7 +60,8 @@ nav = [
             "User/ForceField/contact_operators.md",
             "User/ForceField/multimat.md",
             "User/ForceField/hertz_verification.md",
-            "User/ForceField/external_forces.md"
+            "User/ForceField/external_forces.md",
+            "User/ForceField/brownian_motion.md"
         ]},
         {"Fragmentation" = "User/Fragmentation/index.md"},
         {"Barostat" = "User/Barostat/index.md"},
