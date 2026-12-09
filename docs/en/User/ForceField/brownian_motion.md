@@ -14,9 +14,9 @@ whose thermal agitation drives aggregation.
 For each particle and at each time step, the operator adds
 
 $$
-\mathbf{f} \mathrel{+}= -\zeta_t\,\mathbf{v} + \sqrt{\frac{2\,k_BT\,\zeta_t}{\Delta t}}\;\boldsymbol{\psi},
+\mathbf{f} \mathrel{+}= -\zeta_t\,\mathbf{v} + \sqrt{\frac{2\,k_BT\,\zeta_t}{\Delta t}}\;\psi,
 \qquad
-\mathbf{m} \mathrel{+}= -\zeta_r\,\boldsymbol{\omega} + \sqrt{\frac{2\,k_BT\,\zeta_r}{\Delta t}}\;\boldsymbol{\phi}
+\mathbf{m} \mathrel{+}= -\zeta_r\,\omega + \sqrt{\frac{2\,k_BT\,\zeta_r}{\Delta t}}\;\phi
 $$
 
 with the Stokes translational and rotational friction coefficients
@@ -26,8 +26,8 @@ $$
 $$
 
 where $\eta$ is the fluid viscosity, $r$ the `radius` field, $h$ the `hydro_factor`, $\mathbf{v}$ and
-$\boldsymbol{\omega}$ the particle translational and angular velocities, $\Delta t$ the time step, and
-$\boldsymbol{\psi}$, $\boldsymbol{\phi}$ two vectors of independent standard Gaussian numbers drawn at each step.
+$\omega$ the particle translational and angular velocities, $\Delta t$ the time step, and
+$\psi$, $\phi$ two vectors of independent standard Gaussian numbers drawn at each step.
 
 The amplitude of the random force follows from the fluctuation-dissipation theorem. It ensures:
 

@@ -14,9 +14,9 @@ particules colloïdales (typiquement de 0,1 à 10 µm), dont l'agitation thermiq
 Pour chaque particule et à chaque pas de temps, l'opérateur ajoute
 
 $$
-\mathbf{f} \mathrel{+}= -\zeta_t\,\mathbf{v} + \sqrt{\frac{2\,k_BT\,\zeta_t}{\Delta t}}\;\boldsymbol{\psi},
+\mathbf{f} \mathrel{+}= -\zeta_t\,\mathbf{v} + \sqrt{\frac{2\,k_BT\,\zeta_t}{\Delta t}}\;\psi,
 \qquad
-\mathbf{m} \mathrel{+}= -\zeta_r\,\boldsymbol{\omega} + \sqrt{\frac{2\,k_BT\,\zeta_r}{\Delta t}}\;\boldsymbol{\phi}
+\mathbf{m} \mathrel{+}= -\zeta_r\,\omega + \sqrt{\frac{2\,k_BT\,\zeta_r}{\Delta t}}\;\phi
 $$
 
 avec les coefficients de frottement de Stokes en translation et en rotation
@@ -26,8 +26,8 @@ $$
 $$
 
 où $\eta$ est la viscosité du fluide, $r$ le champ `radius`, $h$ le paramètre `hydro_factor`, $\mathbf{v}$ et
-$\boldsymbol{\omega}$ les vitesses de translation et de rotation de la particule, $\Delta t$ le pas de temps, et
-$\boldsymbol{\psi}$, $\boldsymbol{\phi}$ deux vecteurs de nombres gaussiens centrés réduits indépendants, tirés à chaque
+$\omega$ les vitesses de translation et de rotation de la particule, $\Delta t$ le pas de temps, et
+$\psi$, $\phi$ deux vecteurs de nombres gaussiens centrés réduits indépendants, tirés à chaque
 pas.
 
 L'amplitude de la force aléatoire découle du théorème de fluctuation-dissipation. Elle garantit :
